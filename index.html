@@ -532,6 +532,133 @@
         body.dark-mode .az-ana-tab-btn:hover {
             background: rgba(255, 255, 255, 0.14);
         }
+
+        /* Selector de cotizaciones con búsqueda local */
+        #selector-cotizaciones {
+            --cot-tinta: #0B192C;
+            --cot-sec: #51657B;
+            --cot-acento: #08728A;
+            --cot-fondo: #FFF;
+            --cot-suave: rgba(14, 133, 159, .075);
+            --cot-marca: rgba(14, 133, 159, .13);
+            --cot-linea: rgba(71, 102, 130, .16);
+            position: relative;
+            width: 22rem;
+            max-width: 100%;
+            min-width: 0;
+            color: var(--cot-tinta);
+            font-size: .875rem;
+        }
+        body.dark-mode #selector-cotizaciones {
+            --cot-tinta: #F8FAFC;
+            --cot-sec: #AEC2D8;
+            --cot-acento: #67D8FB;
+            --cot-fondo: #0F2036;
+            --cot-suave: rgba(160, 207, 240, .09);
+            --cot-marca: rgba(56, 189, 248, .18);
+            --cot-linea: rgba(176, 209, 238, .19);
+        }
+        #cotizacion-activa {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            width: 100%;
+            padding: .45rem .65rem;
+            border-radius: .55rem;
+            background: var(--cot-suave);
+            font-weight: 650;
+            text-align: left;
+        }
+        #cotizacion-activa span, .cot-resultado > span {
+            display: block;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+        #cotizacion-activa svg, .cot-campo svg { flex: none; color: var(--cot-acento); }
+        #cotizacion-activa svg:last-child { margin-left: auto; }
+        #cotizacion-activa[aria-expanded="true"] svg:last-child { transform: rotate(180deg); }
+        #cotizacion-activa:is(:hover, [aria-expanded="true"]) { background: var(--cot-marca); }
+        #selector-cotizaciones button:focus-visible, .cot-campo:focus-within {
+            outline: 2px solid var(--cot-acento);
+            outline-offset: 1px;
+        }
+        #panel-cotizaciones {
+            position: absolute;
+            z-index: 60;
+            top: calc(100% + .4rem);
+            inset-inline: 0;
+            border-radius: .85rem;
+            background: var(--cot-fondo);
+            border: 1px solid var(--cot-linea);
+            box-shadow: 0 12px 32px -7px rgba(11, 25, 44, .3);
+            overflow: hidden;
+        }
+        .cot-campo { position: relative; margin: .75rem .75rem 0; border-radius: .5rem; }
+        .cot-campo svg, #limpiar-busqueda-cot {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        .cot-campo svg { left: .65rem; pointer-events: none; }
+        #buscador-cotizaciones {
+            width: 100%;
+            padding: .6rem 2rem .6rem 2.05rem;
+            border-radius: inherit;
+            font-size: .84rem;
+        }
+        #buscador-cotizaciones::-webkit-search-cancel-button { display: none; }
+        #buscador-cotizaciones:placeholder-shown { padding-right: .35rem; }
+        #main-content #buscador-cotizaciones::placeholder { color: var(--cot-sec); font-size: .81rem; }
+        #limpiar-busqueda-cot { right: .2rem; width: 1.8rem; height: 1.8rem; font-size: 1.2rem; line-height: 1; color: var(--cot-acento); }
+        #conteo-cotizaciones { padding: .55rem .95rem; color: var(--cot-sec); font-size: .75rem; font-weight: 600; }
+        #resultados-cotizaciones { max-height: min(21rem, 45vh); overflow-y: auto; overscroll-behavior: contain; }
+        .cot-resultado {
+            position: relative;
+            padding: .55rem 2rem .55rem .95rem;
+            border-top: 1px solid var(--cot-linea);
+            line-height: 1.4;
+        }
+        .cot-resultado b { color: var(--cot-acento); margin-right: .5rem; }
+        .cot-resultado small { font-size: .75rem; font-weight: 500; color: var(--cot-sec); }
+        .cot-resultado > span:first-child { font-size: .78rem; font-weight: 650; }
+        .cot-resultado > span:nth-child(2) { font-weight: 650; }
+        .cot-resultado > span:nth-child(3) { color: var(--cot-sec); font-size: .77rem; }
+        .cot-resultado[aria-selected="true"]::after {
+            content: "✓";
+            position: absolute;
+            right: .85rem;
+            top: .6rem;
+            color: var(--cot-acento);
+            font-weight: 800;
+        }
+        .cot-resultado:hover { background: var(--cot-suave); }
+        .cot-resultado.en-foco { background: var(--cot-marca); box-shadow: inset 3px 0 var(--cot-acento); }
+        @media (max-width: 640px) {
+            #selector-cotizaciones { width: 100%; order: -1; }
+            #buscador-cotizaciones { font-size: 1rem; }
+            #resultados-cotizaciones { max-height: min(16rem, 36dvh); }
+        }
+
+        /* El punto de clic está en el deflector del rociador. */
+        @media (any-pointer: fine) {
+            html.az-rociador, html.az-rociador body, html.az-rociador body * {
+                cursor: var(--cursor-rociador), auto !important;
+            }
+            html.az-rociador body :is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="button"], [type="submit"], [type="range"]), textarea, [contenteditable="true"]):focus {
+                cursor: text !important;
+            }
+            html.az-rociador body :disabled { cursor: not-allowed !important; }
+        }
+        .az-agua {
+            position: fixed;
+            pointer-events: none;
+            z-index: 10000;
+            width: 200px;
+            height: 128px;
+            transform: translate(-100px, -24px);
+        }
+        @media print { .az-agua, #panel-cotizaciones { display: none !important; } }
     </style>
     <!-- Librerías de Word -->
     <script src="https://cdn.jsdelivr.net/npm/pizzip@3.1.4/dist/pizzip.min.js"></script>
@@ -1220,9 +1347,25 @@
                         <img id="cot-logo-custom" class="w-7 h-7 object-contain hidden" alt="Logo">
                         <h3 class="text-xl font-extrabold text-[#0B192C]">Cotizaciones <span class="az-gradient-text">AlphaZero</span></h3>
                     </div>
-                    <div class="flex flex-wrap gap-2 items-center">
+                    <div class="flex flex-wrap gap-2 items-center max-w-full min-w-0">
                         <button onclick="toggleColumnasCotizacion()" title="Cambiar entre 1 y 2 columnas para pantalla dividida" class="bg-transparent hover:bg-[#0E859F]/10 text-[#0B192C] px-2.5 py-1.5 rounded-lg text-xs font-bold transition">📐 1 Col / 2 Col</button>
-                        <select id="cotizacion-activa" onchange="cambiarCotizacionTab()" class="p-1.5 rounded-lg font-bold text-[#0B192C] text-sm max-w-xs"></select>
+                        <div id="selector-cotizaciones">
+                            <button type="button" id="cotizacion-activa" aria-expanded="false" aria-controls="panel-cotizaciones">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg>
+                                <span>Buscar cotización</span>
+                                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+                            </button>
+                            <div id="panel-cotizaciones" hidden>
+                                <div class="cot-campo">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg>
+                                    <input type="search" id="buscador-cotizaciones" placeholder="Número, folio, cliente o referencia" autocomplete="off" spellcheck="false"
+                                           role="combobox" aria-label="Buscar por número, folio, cliente o referencia" aria-autocomplete="list" aria-expanded="false" aria-controls="resultados-cotizaciones">
+                                    <button type="button" id="limpiar-busqueda-cot" aria-label="Limpiar búsqueda" hidden>×</button>
+                                </div>
+                                <div id="conteo-cotizaciones" role="status"></div>
+                                <ul id="resultados-cotizaciones" role="listbox" aria-label="Cotizaciones" tabindex="-1"></ul>
+                            </div>
+                        </div>
                         <button onclick="nuevaCotizacion()" class="bg-[#0B192C] hover:bg-slate-800 text-white px-3 py-1.5 rounded-lg text-sm font-bold transition">+ Nueva</button>
                         <button onclick="duplicarCotizacion()" title="Crear una copia de esta cotización con todas sus partidas" class="bg-[#0E859F] hover:bg-[#0b6e84] text-white px-3 py-1.5 rounded-lg text-sm font-bold transition">📋 Duplicar</button>
                         <button onclick="eliminarCotizacionActual()" class="bg-[#ED813C] hover:bg-[#d96e2b] text-white px-3 py-1.5 rounded-lg text-sm font-bold transition">🗑️ Eliminar</button>
@@ -1427,6 +1570,98 @@
             </div>
         </div>
     </div>
+
+    <script>
+        // Rociador colgante integrado en el HTML. El navegador mueve el cursor de forma nativa.
+        (() => {
+            const icono = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+                <defs>
+                    <linearGradient id="laton">
+                        <stop stop-color="#a5541c"/><stop offset=".24" stop-color="#ffd38b"/>
+                        <stop offset=".42" stop-color="#fff0af"/><stop offset=".73" stop-color="#cf7026"/>
+                        <stop offset="1" stop-color="#ffcb71"/>
+                    </linearGradient>
+                </defs>
+                <path fill="white" stroke="white" stroke-width="2.8" stroke-linejoin="round"
+                    d="M10 2h12v5h4v4h-1l-1 7-6 6v1h7v3h-7l-2 2-2-2H7v-3h7v-1l-6-6-1-7H6V7h4Z"/>
+                <g stroke="#152437" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" fill="url(#laton)">
+                    <rect x="10" y="2" width="12" height="6" rx="1"/>
+                    <path stroke-width=".9" d="M10 4.5 22 4M10 6.5 22 6"/>
+                    <path fill="#d9eff6" d="M8 10h16l-1.5 7-6.5 6-6.5-6Z"/>
+                    <path fill-rule="evenodd" d="M7 10h18l-1.5 8-5.5 5.5V26h-4v-2.5L8.5 18Z
+                        M10.5 11l1.2 5.5 4.3 4.2 4.3-4.2 1.2-5.5Z"/>
+                    <path fill="#f32c26" stroke="#88181b" stroke-width="1.1"
+                        d="M14.8 10h2.4v2c1.7 2.5 1.4 5.4 0 6.8V21h-2.4v-2.2c-1.4-1.4-1.7-4.3 0-6.8Z"/>
+                    <path stroke="#ffd6bb" stroke-width="1" d="M15.3 13.5v3"/>
+                    <path d="M7.5 7h17L26 8v3H6V8Z"/>
+                    <path d="M7 25h18v2.5h-7l-2 2.5-2-2.5H7Z"/>
+                    <path stroke-width="1" d="M10 26v1.5m3-1.5v1.5m6-1.5v1.5m3-1.5v1.5"/>
+                </g>
+            </svg>`;
+            const raiz = document.documentElement;
+            raiz.style.setProperty('--cursor-rociador', `url("data:image/svg+xml,${encodeURIComponent(icono)}") 16 29`);
+            raiz.classList.add('az-rociador');
+
+            const reducirMovimiento = matchMedia('(prefers-reduced-motion: reduce)');
+            document.addEventListener('click', e => {
+                // No generar agua al activar controles con el teclado o mediante código.
+                if (e.button !== 0 || e.detail === 0 || reducirMovimiento.matches) return;
+                const lienzo = document.createElement('canvas');
+                const escala = Math.min(window.devicePixelRatio || 1, 2);
+                lienzo.className = 'az-agua';
+                lienzo.setAttribute('aria-hidden', 'true');
+                lienzo.style.left = e.clientX + 'px';
+                lienzo.style.top = e.clientY + 'px';
+                lienzo.width = 200 * escala;
+                lienzo.height = 128 * escala;
+                const ctx = lienzo.getContext('2d');
+                if (!ctx) return;
+                ctx.scale(escala, escala);
+                ctx.translate(100, 24);
+                ctx.lineCap = 'round';
+                document.body.appendChild(lienzo);
+
+                // Dos ráfagas en abanico. Cada gota describe una parábola y deja una estela breve.
+                const gotas = Array.from({ length: 38 }, (_, i) => {
+                    const angulo = ((i % 19) - 9 + Math.random() * .6 - .3) * .19;
+                    const alcance = 46 + Math.random() * 44;
+                    return {
+                        dx: Math.sin(angulo) * alcance,
+                        dy: Math.cos(angulo) * alcance * .55,
+                        retraso: (i < 19 ? 0 : 75) + Math.random() * 42,
+                        duracion: 330 + Math.random() * 155,
+                        grosor: 1.6 + Math.random() * 1.9,
+                        color: ['#0284dc', '#06b6e2', '#2699f5'][i % 3]
+                    };
+                });
+                const inicio = performance.now();
+                function animar(ahora) {
+                    const ms = ahora - inicio;
+                    if (ms > 610 || reducirMovimiento.matches) { lienzo.remove(); return; }
+                    ctx.clearRect(-100, -24, 200, 128);
+                    for (const g of gotas) {
+                        const t = (ms - g.retraso) / g.duracion;
+                        if (t < 0 || t >= 1) continue;
+                        const cola = Math.max(0, t - .17 * (1 - t));
+                        const x = g.dx * t, y = g.dy * t + 48 * t * t;
+                        ctx.globalAlpha = Math.min(.92, (1 - t) * 2);
+                        ctx.strokeStyle = g.color;
+                        ctx.lineWidth = g.grosor * (1 - .4 * t);
+                        ctx.beginPath();
+                        ctx.moveTo(g.dx * cola, g.dy * cola + 48 * cola * cola);
+                        ctx.lineTo(x, y);
+                        ctx.stroke();
+                        ctx.fillStyle = '#dffaff';
+                        ctx.beginPath();
+                        ctx.arc(x, y - .4, ctx.lineWidth * .28, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    requestAnimationFrame(animar);
+                }
+                requestAnimationFrame(animar);
+            }, { capture: true, passive: true });
+        })();
+    </script>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-app.js";
@@ -4170,25 +4405,178 @@
             }
         };
 
-        window.renderSelectTabs = function() {
-            const select = document.getElementById('cotizacion-activa');
-            select.innerHTML = cotizaciones.map((c, i) => {
-                normalizarCotizacion(c);
-                const dAct = c.monedaActiva === 'USD' ? c.datosUSD : c.datosMXN;
-                const dAlt = c.monedaActiva === 'USD' ? c.datosMXN : c.datosUSD;
-                const folioMid = dAct?.folioMid || dAlt?.folioMid || '';
-                const folioEnd = (dAct?.folioEnd || dAlt?.folioEnd || '').trim().toUpperCase();
-                const cliente = dAct?.cliente || dAlt?.cliente || 'Nueva';
-                const folioStr = folioMid ? ` [NO-${folioMid.toUpperCase()}-${ANIO}${folioEnd ? '-' + folioEnd : ''}]` : '';
-                const numVers = Array.isArray(c.versiones) && c.versiones.length > 1 ? ` (${c.versiones.length} vers.)` : '';
-                return `<option value="${i}">✏️ Cot. ${i + 1}${folioStr}${numVers} - ${esc(cliente)}</option>`;
-            }).join('');
-            select.value = cotIndexActiva;
-        };
+        // Los resultados conservan el índice original. Buscar nunca cambia la cotización abierta.
+        {
+            const selector = document.getElementById('selector-cotizaciones');
+            const boton = document.getElementById('cotizacion-activa');
+            const panel = document.getElementById('panel-cotizaciones');
+            const campo = document.getElementById('buscador-cotizaciones');
+            const limpiar = document.getElementById('limpiar-busqueda-cot');
+            const conteo = document.getElementById('conteo-cotizaciones');
+            const lista = document.getElementById('resultados-cotizaciones');
+            let fichas = [], resultados = [], foco = -1;
 
-        window.cambiarCotizacionTab = async function() {
-            const nuevoIndex = parseInt(document.getElementById('cotizacion-activa').value, 10);
-            if (isNaN(nuevoIndex) || nuevoIndex === cotIndexActiva) return;
+            const normalizar = texto => String(texto).toLowerCase().normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+            function fichaCotizacion(c, indice) {
+                const actual = c.monedaActiva === 'USD' ? c.datosUSD : c.datosMXN;
+                const otra = c.monedaActiva === 'USD' ? c.datosMXN : c.datosUSD;
+                const medio = String(actual?.folioMid || otra?.folioMid || '').trim().toUpperCase();
+                const revision = String(actual?.folioEnd || otra?.folioEnd || '').trim().toUpperCase();
+                const folio = medio ? `NO-${medio}-${ANIO}${revision ? '-' + revision : ''}` : '';
+                const cliente = actual?.cliente || otra?.cliente || 'Nueva';
+                const referencia = actual?.referencia || otra?.referencia || '';
+                const versiones = c.versiones?.length > 1 ? ` (${c.versiones.length} vers.)` : '';
+                const numero = String(indice + 1);
+                const etiqueta = `Cot. ${numero}${folio ? ' [' + folio + ']' : ''}${versiones} - ${cliente}`;
+                const comercial = normalizar(`${cliente} ${referencia}`);
+                const texto = normalizar(`${numero} ${medio} ${revision} ${comercial}`);
+                return { indice, numero, medio, folio, cliente, referencia, versiones, etiqueta, texto,
+                    comercial, descripcion: normalizar(`${folio} ${versiones} ${comercial}`),
+                    compacto: normalizar(folio).replaceAll(' ', '') };
+            }
+
+            // Solo crear filas conforme se necesitan, incluso si hay miles de cotizaciones.
+            function agregarFilas() {
+                const inicio = lista.childElementCount;
+                const filas = resultados.slice(inicio, inicio + 50).map((f, i) => `
+                    <li id="opcion-cot-${f.indice}" class="cot-resultado" role="option" data-pos="${inicio+i}"
+                        aria-selected="${f.indice === cotIndexActiva}" aria-posinset="${inicio+i+1}" aria-setsize="${resultados.length}"
+                        title="${esc(f.etiqueta)}${f.referencia ? ' · ' + esc(f.referencia) : ''}">
+                        <span><b>Cot. ${f.numero}</b> ${esc(f.folio || 'Sin folio')}<small>${f.versiones}</small></span>
+                        <span>${esc(f.cliente)}</span>
+                        ${f.referencia ? `<span>${esc(f.referencia)}</span>` : ''}
+                    </li>`);
+                lista.insertAdjacentHTML('beforeend', filas.join(''));
+            }
+
+            function enfocar(posicion) {
+                lista.children[foco]?.classList.remove('en-foco');
+                foco = posicion;
+                if (foco < 0) {
+                    campo.removeAttribute('aria-activedescendant');
+                    return;
+                }
+                if (foco >= lista.childElementCount) agregarFilas();
+                const fila = lista.children[foco];
+                fila.classList.add('en-foco');
+                campo.setAttribute('aria-activedescendant', fila.id);
+                fila.scrollIntoView({ block: 'nearest' });
+            }
+
+            function filtrar() {
+                const consulta = normalizar(campo.value.replace(/^\s*#/, 'cot '));
+                const numero = /^cot(?:izacion)?\s*(\d+)\b/.exec(consulta);
+                const resto = numero ? consulta.slice(numero[0].length).trim() : consulta;
+                const palabras = resto.split(' ');
+                const compacto = resto.replaceAll(' ', '');
+                const soloCifras = /^\d+$/.test(resto);
+                const esFolio = /^no\s*[a-z]*\d/.test(resto) || /[a-z0-9]-\d/i.test(campo.value);
+                if (!consulta) resultados = fichas;
+                else {
+                    resultados = fichas.filter(f => {
+                        if (numero && f.numero !== numero[1]) return false;
+                        if (!resto) return true;
+                        // Comparar el folio como unidad para no mezclar el año con el número de lista.
+                        if (f.compacto.startsWith(compacto) || f.compacto.slice(2).startsWith(compacto)) return true;
+                        if (!soloCifras && f.descripcion.startsWith(resto)) return true;
+                        if (esFolio) return f.comercial.includes(resto);
+                        return palabras.every(p => f.texto.includes(p));
+                    });
+                    // Ante una cifra aislada, mostrar primero el número y los folios exactos.
+                    if (/^\d+$/.test(consulta)) {
+                        const prioridad = f => f.numero === consulta ? 0 : f.medio === consulta ? 1 : 2;
+                        resultados.sort((a, b) => prioridad(a) - prioridad(b));
+                    }
+                }
+                limpiar.hidden = !campo.value;
+                const total = `${fichas.length} ${fichas.length === 1 ? 'cotización' : 'cotizaciones'}`;
+                conteo.textContent = !consulta ? total : resultados.length
+                    ? `${resultados.length} de ${total}` : 'Sin coincidencias. Prueba con otro número o nombre.';
+                lista.replaceChildren();
+                lista.scrollTop = 0;
+                agregarFilas();
+                enfocar(consulta && resultados.length ? 0 : -1);
+            }
+
+            window.renderSelectTabs = function() {
+                fichas = cotizaciones.map(fichaCotizacion);
+                const etiqueta = fichas[cotIndexActiva]?.etiqueta || 'Buscar cotización';
+                boton.querySelector('span').textContent = etiqueta;
+                boton.title = etiqueta;
+                boton.setAttribute('aria-label', 'Buscar o cambiar cotización. ' + etiqueta);
+                if (!panel.hidden) filtrar();
+            };
+
+            function abrir() {
+                panel.hidden = false;
+                campo.placeholder = panel.clientWidth < 270 ? 'Buscar cotización' : 'Número, folio, cliente o referencia';
+                boton.setAttribute('aria-expanded', 'true');
+                campo.setAttribute('aria-expanded', 'true');
+                filtrar();
+                campo.focus({ preventScroll: true });
+            }
+
+            function cerrar(devolverFoco = false) {
+                if (panel.hidden) return;
+                panel.hidden = true;
+                boton.setAttribute('aria-expanded', 'false');
+                campo.setAttribute('aria-expanded', 'false');
+                campo.removeAttribute('aria-activedescendant');
+                campo.value = '';
+                lista.replaceChildren();
+                if (devolverFoco) boton.focus({ preventScroll: true });
+            }
+
+            function elegir(posicion) {
+                const ficha = resultados[posicion];
+                if (!ficha || panel.hidden) return;
+                cerrar(true);
+                window.cambiarCotizacionTab(ficha.indice);
+            }
+
+            boton.addEventListener('click', () => panel.hidden ? abrir() : cerrar());
+            boton.addEventListener('keydown', e => {
+                if (e.key === 'ArrowDown') { e.preventDefault(); abrir(); }
+            });
+            campo.addEventListener('input', filtrar);
+            limpiar.addEventListener('click', () => {
+                campo.value = '';
+                filtrar();
+                campo.focus();
+            });
+            lista.addEventListener('scroll', () => {
+                if (lista.childElementCount < resultados.length &&
+                    lista.scrollTop + lista.clientHeight >= lista.scrollHeight - 100) agregarFilas();
+            });
+            lista.addEventListener('mousedown', e => e.preventDefault());
+            lista.addEventListener('click', e => {
+                const fila = e.target.closest('[data-pos]');
+                if (fila) elegir(Number(fila.dataset.pos));
+            });
+            selector.addEventListener('keydown', e => {
+                if (panel.hidden || e.isComposing) return;
+                if (e.key === 'Escape') {
+                    e.preventDefault();
+                    cerrar(true);
+                } else if (e.target === campo && resultados.length) {
+                    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        enfocar(Math.max(0, Math.min(resultados.length - 1, foco + (e.key === 'ArrowDown' ? 1 : -1))));
+                    } else if (e.key === 'Enter') {
+                        e.preventDefault();
+                        elegir(foco);
+                    }
+                }
+            });
+            const cerrarFuera = e => { if (!panel.hidden && !selector.contains(e.target)) cerrar(); };
+            document.addEventListener('pointerdown', cerrarFuera, true);
+            document.addEventListener('focusin', cerrarFuera);
+        }
+
+        window.cambiarCotizacionTab = async function(nuevoIndex) {
+            if (!Number.isInteger(nuevoIndex) || !cotizaciones[nuevoIndex] || nuevoIndex === cotIndexActiva) return;
 
             document.getElementById('loading-screen').classList.remove('hidden');
             await window.guardarEstadoCotizaciones();
