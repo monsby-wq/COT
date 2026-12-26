@@ -533,6 +533,36 @@
             background: rgba(255, 255, 255, 0.14);
         }
 
+        /* Seguimiento comercial: accesible, adaptable y compatible con modo oscuro. */
+        .seg-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:.7rem; }
+        .seg-kpi { text-align:left; padding:.9rem; border:1px solid rgba(14,133,159,.16); border-radius:1rem; }
+        .seg-kpi[aria-pressed="true"] { outline:2px solid #0E859F; outline-offset:2px; }
+        .seg-kpi strong { display:block; font-size:1.65rem; line-height:1.2; }
+        .seg-filtros { display:grid; grid-template-columns:repeat(auto-fit,minmax(155px,1fr)); gap:.7rem; align-items:end; }
+        .seg-filtros label { display:flex; flex-direction:column; gap:.25rem; font-weight:700; font-size:.75rem; }
+        #sec-seguimiento input, #sec-seguimiento select { width:100%; min-width:0; padding:.45rem .5rem; border-radius:.55rem; font-size:.8rem; }
+        #sec-seguimiento .seg-tabla { width:100%; min-width:850px; border-collapse:collapse; text-align:left; }
+        #sec-seguimiento .seg-tabla td { padding:.75rem .65rem; vertical-align:middle; }
+        #sec-seguimiento .seg-tabla th { padding:.7rem .65rem; }
+        .seg-aux { display:block; color:#64748b; font-size:.72rem; margin-top:.2rem; }
+        body.dark-mode .seg-aux { color:#cbd5e1; }
+        .seg-vencida { color:#b91c1c; font-weight:800; }
+        body.dark-mode .seg-vencida { color:#fca5a5; }
+        .seg-edicion { color:#0e7490; font-weight:700; }
+        body.dark-mode .seg-edicion { color:#67e8f9; }
+        .seg-btn { padding:.45rem .65rem; border-radius:.55rem; font-size:.75rem; font-weight:750; white-space:nowrap; }
+        .seg-btn:disabled { opacity:.45; cursor:not-allowed; }
+        #sec-seguimiento :focus-visible { outline:2px solid #0E859F; outline-offset:2px; }
+        @media(max-width:767px) {
+            #sec-seguimiento .seg-tabla { min-width:0; display:block; }
+            #sec-seguimiento .seg-tabla thead { display:none; }
+            #sec-seguimiento .seg-tabla tbody { display:block; }
+            #sec-seguimiento .seg-tabla tr { display:grid; grid-template-columns:1fr 1fr; gap:.2rem; padding:.5rem; margin:.6rem 0; border:1px solid rgba(14,133,159,.22); border-radius:.8rem; }
+            #sec-seguimiento .seg-tabla td { padding:.35rem; display:block; min-width:0; overflow-wrap:anywhere; box-shadow:none; }
+            #sec-seguimiento .seg-tabla td::before { content:attr(data-label); display:block; font-size:.68rem; font-weight:800; margin-bottom:.2rem; }
+            #sec-seguimiento .seg-tabla td.seg-wide { grid-column:1/-1; }
+        }
+
         /* Selector de cotizaciones con búsqueda local */
         #selector-cotizaciones {
             --cot-tinta: #0B192C;
@@ -876,6 +906,10 @@
                 <span class="text-xl">📊</span> <span class="sidebar-text">Análisis</span>
             </button>
 
+            <button id="btn-admin-seguimiento" onclick="mostrarSeccion('seguimiento')" title="Seguimiento comercial (Solo Master)" class="liquid-nav-btn text-left mb-2 py-2.5 px-3 text-[#0E859F] hover:text-[#0E5DF0] font-bold hidden flex items-center gap-3 w-full justify-center md:justify-start">
+                <span class="text-xl">📋</span> <span class="sidebar-text">Seguimiento</span>
+            </button>
+
             <button id="btn-admin-usuarios" onclick="mostrarSeccion('usuarios')" title="Gestión de Usuarios" class="liquid-nav-btn text-left mb-2 py-2.5 px-3 text-[#ED813C] hover:text-[#d96e2b] font-bold hidden mt-2 flex items-center gap-3 w-full justify-center md:justify-start relative">
                 <span class="text-xl">⚙️</span>
                 <span class="sidebar-text flex-1">Gestión de Usuarios</span>
@@ -907,6 +941,48 @@
 
         <!-- Contenedor Principal Sin Bordes -->
         <div class="flex-1 p-4 overflow-y-auto relative z-10" id="main-content">
+
+            <!-- SECCIÓN: SEGUIMIENTO COMERCIAL (Solo Master) -->
+            <div id="sec-seguimiento" class="hidden relative z-10 pb-8">
+                <div class="flex flex-wrap justify-between items-center pb-2 mb-4 gap-3">
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h3 class="text-2xl font-extrabold text-[#0B192C]">Seguimiento comercial <span class="az-gradient-text">AlphaZero</span></h3>
+                            <span class="az-ana-pill bg-[#ED813C]/15 text-[#ED813C]">🔒 SOLO MASTER</span>
+                        </div>
+                        <p class="text-xs text-gray-600 mt-1">Una fila por cotización, con los datos de su última revisión. Asigna el estado comercial y la fecha del próximo seguimiento.</p>
+                    </div>
+                    <button type="button" onclick="sincronizarSeguimiento()" class="az-gradient-btn text-white px-3.5 py-2 rounded-lg text-xs font-bold transition shadow-sm">🔄 Sincronizar</button>
+                </div>
+                <div id="seg-kpis" class="seg-grid mb-4" aria-label="Resumen por estado"></div>
+                <div class="az-ana-panel p-4 mb-4 rounded-2xl">
+                    <div class="seg-filtros">
+                        <label>Buscar folio, cliente o referencia<input type="search" id="seg-buscar" placeholder="Folio, cliente, referencia…" autocomplete="off"></label>
+                        <label>Vendedor<select id="seg-vendedor"><option value="">Todos</option></select></label>
+                        <label>Empresa<select id="seg-empresa"><option value="">Todas</option><option>US FIRE</option><option>USIICSA</option></select></label>
+                        <label>Estado<select id="seg-estado"><option value="">Todos</option><option value="sin_clasificar">Sin clasificar</option><option value="pendiente">Pendiente</option><option value="ganada">Ganada</option><option value="perdida">Perdida</option></select></label>
+                        <label>Próximo seguimiento<select id="seg-fecha"><option value="">Todas las fechas</option><option value="vencida">Vencidas</option><option value="hoy">Hoy</option><option value="proxima">Próximos 7 días</option><option value="sin_fecha">Sin fecha</option></select></label>
+                        <button type="button" id="seg-limpiar" class="bg-[#0B192C]/10 hover:bg-[#0E859F]/20 text-[#0B192C] px-3 py-2 rounded-lg text-xs font-bold">Limpiar filtros</button>
+                    </div>
+                    <p class="seg-aux mt-3">Las cotizaciones antiguas quedan «Sin clasificar»; no se presupone si fueron ganadas o perdidas. Los cambios se guardan al pulsar Guardar por fila.</p>
+                </div>
+                <div class="az-ana-panel p-3 md:p-4 rounded-2xl">
+                    <div id="seg-resumen" class="text-xs font-semibold mb-3" role="status" aria-live="polite"></div>
+                    <div id="seg-aviso" class="text-xs font-semibold mb-2" role="status" aria-live="polite"></div>
+                    <div class="overflow-x-auto">
+                        <table class="seg-tabla az-ana-table text-xs" aria-label="Seguimiento de cotizaciones">
+                            <thead><tr><th>Folio / revisión</th><th>Cliente / referencia</th><th>Vendedor / empresa</th><th>Estado</th><th>Próximo seguimiento</th><th>Acciones</th></tr></thead>
+                            <tbody id="seg-lista"></tbody>
+                        </table>
+                        <p id="seg-vacio" class="hidden text-sm text-center p-5">No hay cotizaciones con estos filtros.</p>
+                    </div>
+                    <div class="mt-4 flex items-center gap-3 justify-center">
+                        <button type="button" id="seg-anterior" class="seg-btn bg-[#0B192C]/10">← Anterior</button>
+                        <span id="seg-pagina" class="text-xs font-semibold"></span>
+                        <button type="button" id="seg-siguiente" class="seg-btn bg-[#0B192C]/10">Siguiente →</button>
+                    </div>
+                </div>
+            </div>
 
             <!-- SECCIÓN: ANÁLISIS COMERCIAL Y ESTADÍSTICAS (Solo Master) -->
             <div id="sec-analisis" class="hidden relative z-10 pb-8">
@@ -1666,7 +1742,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged, deleteUser } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-auth.js";
-        import { getFirestore, collection, doc, setDoc, getDocs, deleteDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-firestore.js";
+        import { getFirestore, collection, doc, setDoc, getDocs, deleteDoc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyCx5JgD1CHWVlbswhiBF3PbgM-OMGgSMZ4",
@@ -1844,6 +1920,7 @@
         } catch (e) {}
 
         let currentUser = null;
+        let currentUserKey = null; // UID de la sesión Firebase: la selección es independiente por cuenta y navegador.
         let currentRole = null;
         let dbUsuarios = [];
         let vendedores = [];
@@ -1853,6 +1930,42 @@
         let catalogo = [];
         let cotizaciones = [];
         let cotIndexActiva = 0;
+
+        function claveUltimaCotizacion() {
+            return currentUserKey ? 'az_ultima_cotizacion_v1:' + currentUserKey : null;
+        }
+        function seleccionCotizacionActual() {
+            const c = cotizaciones[cotIndexActiva];
+            return c ? {id: String(c.id), versionId: String(c.versiones?.[c.versionActiva]?.idVer || '')} : null;
+        }
+        function leerUltimaCotizacion() {
+            const key = claveUltimaCotizacion();
+            if (!key) return null;
+            try {
+                const dato = JSON.parse(localStorage.getItem(key) || 'null');
+                return dato && typeof dato.id === 'string' ? dato : null;
+            } catch (_) { return null; }
+        }
+        function recordarUltimaCotizacion() {
+            const key = claveUltimaCotizacion(), dato = seleccionCotizacionActual();
+            if (!key || !dato) return;
+            try { localStorage.setItem(key, JSON.stringify(dato)); } catch (_) { /* Si no hay almacenamiento, la app sigue funcionando. */ }
+        }
+        function restaurarSeleccionCotizacion(dato) {
+            const indice = dato ? cotizaciones.findIndex(c => String(c.id) === dato.id) : -1;
+            cotIndexActiva = indice >= 0 ? indice : 0;
+            const c = cotizaciones[cotIndexActiva];
+            if (!c) return;
+            const idxVer = indice >= 0 && dato.versionId
+                ? c.versiones.findIndex(v => String(v.idVer) === dato.versionId) : -1;
+            if (idxVer >= 0) cargarVersionEnCotizacion(c, idxVer);
+        }
+        // Los guardados de edición no tocan el estado comercial; así un guardado de un
+        // vendedor no sobrescribe el estado que el Master acaba de registrar.
+        async function guardarDatosCotizacion(cot) {
+            const { seguimientoComercial, ...datos } = cot;
+            await updateDoc(doc(db, 'cotizaciones', cot.id), datos);
+        }
         let partidaEditandoIndex = null;
         let incluyeEditandoIndex = null;
 
@@ -2339,7 +2452,7 @@
             tempNotasPartida = [];
 
             cargarVersionEnCotizacion(cot, nuevoVerIndex);
-            await setDoc(doc(db, "cotizaciones", cot.id), cot);
+            await guardarDatosCotizacion(cot);
 
             window.cargarCotizacionUI();
             window.renderSelectTabs();
@@ -2415,7 +2528,7 @@
                     cot.versiones.push(nuevaVer);
                     cargarVersionEnCotizacion(cot, cot.versiones.length - 1);
 
-                    await setDoc(doc(db, "cotizaciones", cot.id), cot);
+                    await guardarDatosCotizacion(cot);
                     window.cargarCotizacionUI();
                     window.renderSelectTabs();
                     tomarRespaldoVersionActual();
@@ -2490,7 +2603,7 @@
             cot.versiones.push(nuevaVer);
             cargarVersionEnCotizacion(cot, cot.versiones.length - 1);
 
-            await setDoc(doc(db, "cotizaciones", cot.id), cot);
+            await guardarDatosCotizacion(cot);
             window.cargarCotizacionUI();
             window.renderSelectTabs();
             tomarRespaldoVersionActual();
@@ -2513,7 +2626,7 @@
             const nuevoIdx = Math.max(0, cot.versiones.length - 1);
             cargarVersionEnCotizacion(cot, nuevoIdx);
 
-            await setDoc(doc(db, "cotizaciones", cot.id), cot);
+            await guardarDatosCotizacion(cot);
             window.cargarCotizacionUI();
             window.renderSelectTabs();
             tomarRespaldoVersionActual();
@@ -3542,6 +3655,7 @@
         onAuthStateChanged(auth, async (user) => {
             if (user) {
                 currentUser = user.email;
+                currentUserKey = String(user.uid || user.email.toLowerCase());
                 if (user.email.toLowerCase() === 'master@alphazero.com') {
                     currentRole = 'master';
                 } else {
@@ -3579,17 +3693,22 @@
                     document.getElementById('btn-admin-usuarios').classList.remove('hidden');
                     document.getElementById('btn-admin-logo').classList.remove('hidden');
                     document.getElementById('btn-admin-analisis').classList.remove('hidden');
+                    document.getElementById('btn-admin-seguimiento').classList.remove('hidden');
                 } else {
                     document.getElementById('btn-admin-usuarios').classList.add('hidden');
                     document.getElementById('btn-admin-logo').classList.add('hidden');
                     document.getElementById('btn-admin-analisis').classList.add('hidden');
+                    document.getElementById('btn-admin-seguimiento').classList.add('hidden');
                 }
 
                 try { await cargarDatosDesdeNube(); } catch (e) { console.error(e); alert('❌ No se pudieron cargar los datos: ' + e.message); }
                 document.getElementById('loading-screen').classList.add('hidden');
                 
             } else {
-                currentUser = null; currentRole = null;
+                currentUser = null; currentRole = null; currentUserKey = null;
+                cotizaciones = []; cotIndexActiva = 0; respaldoVersionAlAbrir = null;
+                limpiarSesionSeguimiento();
+                document.getElementById('btn-admin-seguimiento').classList.add('hidden');
                 document.getElementById('app-container').classList.add('hidden');
                 document.getElementById('login-container').classList.remove('hidden');
                 document.getElementById('loading-screen').classList.add('hidden');
@@ -3667,7 +3786,7 @@
 
             const cotSnap = await getDocs(collection(db, 'cotizaciones'));
             cotizaciones = cotSnap.docs.map(d => {
-                const c = normalizarCotizacion(d.data());
+                const c = normalizarCotizacion({ ...d.data(), id: d.id });
                 cargarVersionEnCotizacion(c, c.versionActiva);
                 return c;
             });
@@ -3679,7 +3798,8 @@
                 await setDoc(doc(db, "cotizaciones", cotizaciones[0].id.toString()), cotizaciones[0]);
             }
             
-            cotIndexActiva = 0;
+            // La lista se ordena primero; el ID persistido no depende de la posición.
+            restaurarSeleccionCotizacion(leerUltimaCotizacion());
             window.renderSelectTabs();
             window.cargarCotizacionUI();
             tomarRespaldoVersionActual();
@@ -3687,11 +3807,11 @@
         }
 
         window.mostrarSeccion = function(sec) {
-            if ((sec === 'usuarios' || sec === 'analisis') && currentRole !== 'master') {
+            if ((sec === 'usuarios' || sec === 'analisis' || sec === 'seguimiento') && currentRole !== 'master') {
                 alert('🔒 Esta sección es exclusiva para la cuenta Master.');
                 sec = 'cotizaciones';
             }
-            ['vendedores', 'catalogo', 'cotizaciones', 'usuarios', 'analisis'].forEach(s => {
+            ['vendedores', 'catalogo', 'cotizaciones', 'usuarios', 'analisis', 'seguimiento'].forEach(s => {
                 const el = document.getElementById(`sec-${s}`);
                 if (el) el.classList.add('hidden');
             });
@@ -3702,6 +3822,7 @@
             if (sec === 'catalogo') window.renderCatalogo();
             if (sec === 'usuarios') window.cargarUsuariosNube();
             if (sec === 'analisis') window.actualizarAnalisis();
+            if (sec === 'seguimiento') renderSeguimiento();
             if (sec === 'cotizaciones') {
                 window.renderSelectVendedores();
                 if(cotizaciones[cotIndexActiva]) {
@@ -4354,8 +4475,9 @@
                 const idToDelete = cotizaciones[cotIndexActiva].id;
                 await deleteDoc(doc(db, "cotizaciones", idToDelete));
                 
+                borradoresSeguimiento.delete(String(idToDelete));
                 cotizaciones.splice(cotIndexActiva, 1);
-                cotIndexActiva = 0;
+                cotIndexActiva = Math.min(cotIndexActiva, cotizaciones.length - 1);
                 window.renderSelectTabs();
                 window.cargarCotizacionUI();
                 tomarRespaldoVersionActual();
@@ -4399,7 +4521,7 @@
                     }
                 }
 
-                await setDoc(doc(db, "cotizaciones", cot.id), cot);
+                await guardarDatosCotizacion(cot);
                 window.renderSelectTabs();
                 actualizarIndicadoresMoneda();
             }
@@ -4605,6 +4727,7 @@
             const mon = cot.monedaActiva || 'MXN';
             const datosActivos = mon === 'USD' ? cot.datosUSD : cot.datosMXN;
             escribirFormularioDatosUI(datosActivos, mon);
+            recordarUltimaCotizacion();
             
             renderSelectVersiones();
             window.renderPartidas();
@@ -5117,6 +5240,8 @@
             const copia = normalizarCotizacion(JSON.parse(JSON.stringify(cotizaciones[cotIndexActiva])));
             const ahoraTs = Date.now();
             copia.id = String(ahoraTs);
+            // Una nueva cotización duplicada no hereda el cierre comercial de la anterior.
+            delete copia.seguimientoComercial;
             cotizaciones.push(copia);
             cotIndexActiva = cotizaciones.length - 1;
             copia.nombreTab = `Cot. ${cotIndexActiva + 1}`;
@@ -5208,6 +5333,238 @@
                 mesLabel: `${MESES_CORTOS[mes]} ${anio}`
             };
         }
+
+        // =========================================================================
+        // SEGUIMIENTO COMERCIAL (datos en la cotización; solo se escriben al guardar).
+        // No migra cotizaciones existentes ni asigna estados automáticamente.
+        // =========================================================================
+        const ESTADOS_SEG = Object.freeze({
+            sin_clasificar: 'Sin clasificar', pendiente: 'Pendiente', ganada: 'Ganada', perdida: 'Perdida'
+        });
+        const borradoresSeguimiento = new Map();
+        const guardandoSeguimiento = new Set();
+        let paginaSeguimiento = 1;
+        const FILAS_SEG = 35;
+        const segEl = id => document.getElementById(id);
+        function estadoSeguimiento(c) {
+            const dato = c.seguimientoComercial || {};
+            return {
+                estado: Object.prototype.hasOwnProperty.call(ESTADOS_SEG, dato.estado) ? dato.estado : 'sin_clasificar',
+                proximaFecha: fechaSeguimientoValida(dato.proximaFecha) ? dato.proximaFecha : ''
+            };
+        }
+        function fechaISOlocal(d) {
+            return String(d.getFullYear()).padStart(4,'0') + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+        }
+        function fechaSeguimientoValida(valor) {
+            if (typeof valor !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(valor)) return false;
+            const [a,m,d] = valor.split('-').map(Number), fecha = new Date(a,m-1,d);
+            return a >= 1900 && a <= 9999 && fechaISOlocal(fecha) === valor;
+        }
+        function normalizarSeg(t) {
+            return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+        }
+        function fichaSeguimiento(c, indice, cacheVendedores = new Map()) {
+            const lista = Array.isArray(c.versiones) ? c.versiones : [];
+            const vIdx = Math.max(0, lista.length - 1), v = lista[vIdx] || c;
+            const mon = v.monedaActiva === 'USD' ? 'USD' : 'MXN';
+            const d = mon === 'USD' ? (v.datosUSD || {}) : (v.datosMXN || {});
+            const otro = mon === 'USD' ? (v.datosMXN || {}) : (v.datosUSD || {});
+            const primero = (a,b) => String(a || b || '').trim();
+            const fecha = parsearFechaVersion(v,c);
+            const medio = primero(d.folioMid,otro.folioMid).toUpperCase();
+            // El año del folio original no cambia al crear una revisión posterior.
+            const fechaOriginal = parsearFechaVersion(lista[0] || c,c);
+            const anio = String(fechaOriginal.date.getFullYear()).slice(-2);
+            const folio = medio ? 'NO-' + medio + '-' + anio : 'Cot. ' + (indice + 1);
+            const vendedoresFicha = [];
+            [d,otro].forEach(x => {
+                if (!x.vendedorId) return;
+                const emp = String(x.empresa || d.empresa || otro.empresa || 'US FIRE').toUpperCase();
+                const cacheKey = emp + '::' + String(x.vendedorId);
+                if (!cacheVendedores.has(cacheKey))cacheVendedores.set(cacheKey,resolverVendedorPorIdOKey(x.vendedorId,emp));
+                const res = cacheVendedores.get(cacheKey);
+                const key = res ? res.key : 'sin-resolver:' + String(x.vendedorId);
+                if (!vendedoresFicha.some(y=>y.key===key)) vendedoresFicha.push({key,nombre:res ? res.nombre : 'Vendedor no disponible'});
+            });
+            if (!vendedoresFicha.length) vendedoresFicha.push({key:'sin-vendedor',nombre:'Sin vendedor'});
+            const fuentesEmpresa = (tieneInformacionCapturada(otro) || otro.vendedorId) ? [d,otro] : [d];
+            const empresas = [...new Set(fuentesEmpresa.map(x=>x.empresa).filter(e=>typeof e==='string' && e.trim()).map(e=>e.toUpperCase()))];
+            const empresa = primero(d.empresa,otro.empresa).toUpperCase() || 'US FIRE';
+            const cliente = primero(d.cliente,otro.cliente) || 'Sin cliente';
+            const referencia = primero(d.referencia,otro.referencia);
+            const revision = obtenerEtiquetaVersion(v,vIdx);
+            return {id:String(c.id),indice,folio,revision,fecha,cliente,referencia,vendedoresFicha,empresa,empresas:empresas.length?empresas:[empresa],...estadoSeguimiento(c)};
+        }
+        function avisoSeguimiento(texto, error=false) {
+            segEl('seg-aviso').textContent = texto;
+            segEl('seg-aviso').classList.toggle('seg-vencida',error);
+        }
+        function limpiarSesionSeguimiento() {
+            borradoresSeguimiento.clear(); guardandoSeguimiento.clear(); paginaSeguimiento=1;
+            ['seg-buscar','seg-vendedor','seg-empresa','seg-estado','seg-fecha'].forEach(id=>{if(segEl(id))segEl(id).value='';});
+            ['seg-lista','seg-kpis','seg-resumen','seg-aviso','seg-pagina'].forEach(id=>{if(segEl(id))segEl(id).textContent='';});
+        }
+        function renderSeguimiento() {
+            if (currentRole !== 'master') return;
+            const cacheVendedores = new Map();
+            const filas = cotizaciones.map((c,i)=>fichaSeguimiento(c,i,cacheVendedores));
+            const vendedoresFiltrables = new Map();
+            filas.forEach(f=>f.vendedoresFicha.forEach(v=>vendedoresFiltrables.set(v.key,v.nombre)));
+            const filtroV = segEl('seg-vendedor'), valorV = filtroV.value;
+            filtroV.innerHTML = '<option value="">Todos</option>' +
+                [...vendedoresFiltrables].sort((a,b)=>a[1].localeCompare(b[1],'es')).map(([k,n])=>'<option value="'+esc(k)+'">'+esc(n)+'</option>').join('');
+            filtroV.value = vendedoresFiltrables.has(valorV) ? valorV : '';
+            const texto = normalizarSeg(segEl('seg-buscar').value), estado = segEl('seg-estado').value;
+            const emp = segEl('seg-empresa').value, fechaFiltro = segEl('seg-fecha').value;
+            const ahora = new Date(), hoy=fechaISOlocal(ahora);
+            ahora.setDate(ahora.getDate()+7);
+            const semana=fechaISOlocal(ahora);
+            const abierta = f=>f.estado==='pendiente'||f.estado==='sin_clasificar';
+            let base = filas.filter(f => {
+                if (texto) {
+                    const combinado=normalizarSeg([f.folio,f.revision,f.cliente,f.referencia,'Cot. '+(f.indice+1)].join(' '));
+                    const compacto=t=>t.replace(/[^a-z0-9]/g,'');
+                    if (!combinado.includes(texto) && !(/^no[ -]?\d/i.test(texto)&&compacto(normalizarSeg(f.folio+' '+f.revision)).includes(compacto(texto)))) return false;
+                }
+                if (filtroV.value && !f.vendedoresFicha.some(v=>v.key===filtroV.value)) return false;
+                if (emp && !f.empresas.includes(emp)) return false;
+                if (fechaFiltro === 'vencida') return abierta(f) && f.proximaFecha && f.proximaFecha < hoy;
+                if (fechaFiltro === 'hoy') return abierta(f) && f.proximaFecha === hoy;
+                if (fechaFiltro === 'proxima') return abierta(f) && f.proximaFecha > hoy && f.proximaFecha <= semana;
+                if (fechaFiltro === 'sin_fecha') return !f.proximaFecha;
+                return true;
+            });
+            segEl('seg-kpis').innerHTML = [['','Todas'],...Object.entries(ESTADOS_SEG)].map(([e,label])=>{
+                const num=e ? base.filter(f=>f.estado===e).length : base.length;
+                return '<button type="button" class="seg-kpi az-ana-kpi" data-estado="'+e+'" aria-pressed="'+String(estado===e)+'"><span class="text-xs font-semibold">'+label+'</span><strong>'+num+'</strong></button>';
+            }).join('');
+            const vistas=base.filter(f=>!estado||f.estado===estado).sort((a,b)=>{
+                const fa=abierta(a)&&a.proximaFecha?a.proximaFecha:'9999-99-99', fb=abierta(b)&&b.proximaFecha?b.proximaFecha:'9999-99-99';
+                return fa.localeCompare(fb) || b.fecha.ts-a.fecha.ts || b.indice-a.indice;
+            });
+            const totalPag = Math.max(1,Math.ceil(vistas.length/FILAS_SEG));
+            paginaSeguimiento=Math.max(1,Math.min(totalPag,paginaSeguimiento));
+            const inicio=(paginaSeguimiento-1)*FILAS_SEG, mostrando=vistas.slice(inicio,inicio+FILAS_SEG);
+            segEl('seg-resumen').textContent = vistas.length+' de '+filas.length+' cotizaciones · '+base.filter(f=>abierta(f)&&f.proximaFecha&&f.proximaFecha<hoy).length+' vencidas en los filtros actuales';
+            segEl('seg-vacio').classList.toggle('hidden',vistas.length>0);
+            segEl('seg-pagina').textContent='Página '+paginaSeguimiento+' de '+totalPag;
+            segEl('seg-anterior').disabled=paginaSeguimiento<=1; segEl('seg-siguiente').disabled=paginaSeguimiento>=totalPag;
+            segEl('seg-lista').innerHTML=mostrando.map(f=>{
+                const borrador=borradoresSeguimiento.get(f.id), datos=borrador||f;
+                const pendiente=guardandoSeguimiento.has(f.id);
+                const vencida=abierta(f)&&f.proximaFecha&&f.proximaFecha<hoy;
+                const hoyLabel=abierta(f)&&f.proximaFecha===hoy;
+                const etiqueta=(f.folio.startsWith('Cot. ')?f.folio:f.folio+' · Cot. '+(f.indice+1));
+                return '<tr data-seg-id="'+esc(f.id)+'">' +
+                  '<td data-label="Folio / revisión"><strong>'+esc(etiqueta)+'</strong><span class="seg-aux">V'+(cotizaciones[f.indice].versiones?.length||1)+' · '+esc(f.revision)+' · '+esc(f.fecha.fechaStr)+'</span></td>'+
+                  '<td data-label="Cliente / referencia"><strong>'+esc(f.cliente)+'</strong><span class="seg-aux">'+esc(f.referencia)+'</span></td>'+
+                  '<td data-label="Vendedor / empresa">'+f.vendedoresFicha.map(v=>esc(v.nombre)).join('<br>')+'<span class="seg-aux">'+esc(f.empresas.join(' / '))+'</span></td>'+
+                  '<td data-label="Estado"><select class="seg-estado-fila" aria-label="Estado '+esc(etiqueta)+'" '+(pendiente?'disabled':'')+'>'+Object.entries(ESTADOS_SEG).map(([e,l])=>'<option value="'+e+'" '+(datos.estado===e?'selected':'')+'>'+l+'</option>').join('')+'</select></td>'+
+                  '<td data-label="Próximo seguimiento"><input type="date" class="seg-fecha-fila" aria-label="Próximo seguimiento '+esc(etiqueta)+'" value="'+esc(datos.proximaFecha)+'" min="1900-01-01" max="9999-12-31" '+(pendiente?'disabled':'')+'><span class="seg-aux '+(vencida?'seg-vencida':'')+'">'+(vencida?'⚠ Seguimiento vencido':hoyLabel?'Seguimiento hoy':'')+'</span></td>'+
+                  '<td data-label="Acciones" class="seg-wide"><div class="flex gap-2 flex-wrap"><button type="button" data-seg-accion="guardar" class="seg-btn az-gradient-btn text-white" '+(!borrador||pendiente?'disabled':'')+'>'+(pendiente?'Guardando…':'Guardar')+'</button><button type="button" data-seg-accion="abrir" class="seg-btn bg-[#0B192C]/10" '+(pendiente?'disabled':'')+'>Abrir última</button></div><span class="seg-aux seg-edicion">'+(borrador?'Cambios sin guardar':'')+'</span></td></tr>';
+            }).join('');
+        }
+        function editarBorradorSeguimiento(tr) {
+            if(currentRole!=='master') return;
+            const id=tr.dataset.segId;
+            const cot=cotizaciones.find(c=>String(c.id)===id);
+            if(!cot||guardandoSeguimiento.has(id))return;
+            const estado=tr.querySelector('.seg-estado-fila').value, proximaFecha=tr.querySelector('.seg-fecha-fila').value;
+            const actual=estadoSeguimiento(cot);
+            const cambio=estado!==actual.estado||proximaFecha!==actual.proximaFecha;
+            if(cambio)borradoresSeguimiento.set(id,{estado,proximaFecha});else borradoresSeguimiento.delete(id);
+            tr.querySelector('[data-seg-accion="guardar"]').disabled=!cambio;
+            tr.querySelector('.seg-edicion').textContent=cambio?'Cambios sin guardar':'';
+        }
+        async function guardarSeguimientoFila(id) {
+            if (currentRole!=='master'||guardandoSeguimiento.has(id)) return;
+            const cot=cotizaciones.find(c=>String(c.id)===id), dato=borradoresSeguimiento.get(id);
+            if(!cot||!dato)return;
+            if(!Object.prototype.hasOwnProperty.call(ESTADOS_SEG,dato.estado) || (dato.proximaFecha && !fechaSeguimientoValida(dato.proximaFecha))) {
+                avisoSeguimiento('Selecciona un estado y una fecha válidos.',true);return;
+            }
+            const cuenta=currentUserKey;
+            guardandoSeguimiento.add(id); renderSeguimiento();
+            try {
+                const seguimientoComercial={estado:dato.estado,proximaFecha:dato.proximaFecha,actualizadoEn:Date.now()};
+                // updateDoc solo modifica este campo, sin reescribir partidas ni revisiones.
+                await updateDoc(doc(db,'cotizaciones',cot.id),{seguimientoComercial});
+                if(cuenta!==currentUserKey||currentRole!=='master')return;
+                const vigente=cotizaciones.find(c=>String(c.id)===id);
+                if(vigente)vigente.seguimientoComercial=seguimientoComercial;
+                borradoresSeguimiento.delete(id);
+                avisoSeguimiento('✓ Seguimiento guardado.');
+            } catch(e) {
+                if(cuenta!==currentUserKey)return;
+                console.error(e);
+                avisoSeguimiento('No se pudo guardar el seguimiento. Revisa la conexión o permisos e inténtalo de nuevo.',true);
+            } finally {
+                if(cuenta===currentUserKey){guardandoSeguimiento.delete(id);renderSeguimiento();}
+            }
+        }
+        async function abrirSeguimientoFila(id) {
+            if(currentRole!=='master')return;
+            const indice=cotizaciones.findIndex(c=>String(c.id)===id);
+            if(indice<0)return;
+            await window.cambiarCotizacionTab(indice);
+            const c=cotizaciones[cotIndexActiva];
+            if(!c||String(c.id)!==id)return;
+            const ultima=c.versiones?.length-1;
+            if(Number.isInteger(ultima)&&ultima>=0&&c.versionActiva!==ultima)await window.cambiarVersionCotizacion(ultima);
+            window.mostrarSeccion('cotizaciones');
+        }
+        async function refrescarCotizacionesParaSeguimiento() {
+            const seleccion=seleccionCotizacionActual()||leerUltimaCotizacion();
+            const sesion=currentUserKey;
+            const snap=await getDocs(collection(db,'cotizaciones'));
+            if(sesion!==currentUserKey)return;
+            const nuevas=snap.docs.map(d=>{
+                const c=normalizarCotizacion({ ...d.data(), id:d.id }); cargarVersionEnCotizacion(c,c.versionActiva); return c;
+            });
+            nuevas.sort((a,b)=>parseInt(a.id)-parseInt(b.id));
+            cotizaciones=nuevas;
+            restaurarSeleccionCotizacion(seleccion);
+            window.renderSelectTabs();
+            window.cargarCotizacionUI();
+            tomarRespaldoVersionActual();
+        }
+        window.sincronizarSeguimiento=async function() {
+            if(currentRole!=='master'||guardandoSeguimiento.size)return;
+            const sesion=currentUserKey;
+            segEl('loading-text').innerText='Sincronizando seguimiento comercial…';
+            segEl('loading-screen').classList.remove('hidden');
+            try {
+                await refrescarCotizacionesParaSeguimiento();
+                if(sesion!==currentUserKey||currentRole!=='master')return;
+                [...borradoresSeguimiento.keys()].forEach(id=>{if(!cotizaciones.some(c=>String(c.id)===id))borradoresSeguimiento.delete(id);});
+                renderSeguimiento(); avisoSeguimiento('✓ Cotizaciones sincronizadas.');
+            } catch(e) {
+                console.error(e);
+                if(sesion===currentUserKey)avisoSeguimiento('No se pudieron sincronizar las cotizaciones.',true);
+            } finally {
+                segEl('loading-text').innerText='Sincronizando con AlphaZero...';
+                segEl('loading-screen').classList.add('hidden');
+            }
+        };
+        ['seg-vendedor','seg-empresa','seg-estado','seg-fecha'].forEach(id=>segEl(id).addEventListener('change',()=>{paginaSeguimiento=1;renderSeguimiento();}));
+        segEl('seg-buscar').addEventListener('input',()=>{paginaSeguimiento=1;renderSeguimiento();});
+        segEl('seg-limpiar').addEventListener('click',()=>{['seg-buscar','seg-vendedor','seg-empresa','seg-estado','seg-fecha'].forEach(id=>segEl(id).value='');paginaSeguimiento=1;renderSeguimiento();});
+        segEl('seg-kpis').addEventListener('click',e=>{
+            const b=e.target.closest('[data-estado]');if(!b)return;
+            segEl('seg-estado').value=b.dataset.estado;paginaSeguimiento=1;renderSeguimiento();
+        });
+        segEl('seg-anterior').addEventListener('click',()=>{paginaSeguimiento--;renderSeguimiento();});
+        segEl('seg-siguiente').addEventListener('click',()=>{paginaSeguimiento++;renderSeguimiento();});
+        segEl('seg-lista').addEventListener('change',e=>{
+            const tr=e.target.closest('[data-seg-id]');if(tr)editarBorradorSeguimiento(tr);
+        });
+        segEl('seg-lista').addEventListener('click',e=>{
+            const b=e.target.closest('[data-seg-accion]'), tr=b?.closest('[data-seg-id]');
+            if(!tr)return;
+            if(b.dataset.segAccion==='guardar')guardarSeguimientoFila(tr.dataset.segId);
+            else if(b.dataset.segAccion==='abrir')abrirSeguimientoFila(tr.dataset.segId);
+        });
 
         function fmtDinero(num) {
             return '$' + (Number(num) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -6217,15 +6574,7 @@
             document.getElementById('loading-text').innerText = 'Sincronizando cotizaciones para análisis...';
             document.getElementById('loading-screen').classList.remove('hidden');
             try {
-                const cotSnap = await getDocs(collection(db, 'cotizaciones'));
-                cotizaciones = cotSnap.docs.map(d => {
-                    const c = normalizarCotizacion(d.data());
-                    cargarVersionEnCotizacion(c, c.versionActiva);
-                    return c;
-                });
-                cotizaciones.sort((a, b) => parseInt(a.id) - parseInt(b.id));
-                if (cotIndexActiva >= cotizaciones.length) cotIndexActiva = 0;
-                window.renderSelectTabs();
+                await refrescarCotizacionesParaSeguimiento();
                 window.actualizarAnalisis();
             } catch (e) {
                 console.error(e);
