@@ -670,25 +670,108 @@
             #resultados-cotizaciones { max-height: min(16rem, 36dvh); }
         }
 
-        /* El punto de clic está en el deflector del rociador. */
-        @media (any-pointer: fine) {
-            html.az-rociador, html.az-rociador body, html.az-rociador body * {
-                cursor: var(--cursor-rociador), auto !important;
-            }
-            html.az-rociador body :is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="button"], [type="submit"], [type="range"]), textarea, [contenteditable="true"]):focus {
-                cursor: text !important;
-            }
-            html.az-rociador body :disabled { cursor: not-allowed !important; }
+        /* Directorio y fichas de clientes */
+        #sidebar { overflow-y: auto; }
+        #sidebar > * { flex-shrink: 0; }
+        #btn-clientes[aria-current="page"] { background:rgba(14,133,159,.13); color:#08738a; }
+        body.dark-mode #btn-clientes[aria-current="page"] { color:#67d8fb; }
+        .crm {
+            --tinta:#0b192c; --gris:#53667a; --acento:#086e83; --borde:#d9e4ec;
+            --base:#fff; --tenue:#f2f8fa; --error:#aa3228;
+            color:var(--tinta); font-size:.88rem; overflow-wrap:anywhere;
         }
-        .az-agua {
-            position: fixed;
-            pointer-events: none;
-            z-index: 10000;
-            width: 200px;
-            height: 128px;
-            transform: translate(-100px, -24px);
+        body.dark-mode .crm {
+            --tinta:#f1f6fb; --gris:#b1c5d9; --acento:#66d7f4; --borde:#2c445e;
+            --base:#0e1e34; --tenue:#162d44; --error:#fda69e; color-scheme:dark;
         }
-        @media print { .az-agua, #panel-cotizaciones { display: none !important; } }
+        .crm[hidden], .crm [hidden] { display:none !important; }
+        .crm-linea, .crm-acciones { display:flex; align-items:center; flex-wrap:wrap; gap:.65rem; }
+        .crm-linea { justify-content:space-between; }
+        .crm-acciones { justify-content:flex-end; }
+        .crm h4 { font-size:1rem; font-weight:750; }
+        .crm-cabecera { margin-bottom:1rem; }
+        .crm-panel, dialog.crm { background:var(--base); border-radius:1rem; border:1px solid var(--borde); box-shadow:0 8px 24px -15px #0b192c30; }
+        .crm-btn, .crm-link, .crm-pestanas button, .crm-cerrar {
+            font-size:.8rem; font-weight:700; border-radius:.55rem; line-height:1.4; cursor:pointer;
+        }
+        .crm-btn { padding:.55rem .85rem; border:1px solid var(--borde); }
+        .crm-btn:not(.az-gradient-btn) { background:var(--base); }
+        .crm-btn.az-gradient-btn { color:white; padding:.65rem 1rem; }
+        .crm-link { color:var(--acento); padding:.4rem .3rem; }
+        .crm-link:hover { text-decoration:underline; }
+        .crm-btn:not(.az-gradient-btn):hover, .crm-cerrar:hover, .crm-opcion:hover { background:var(--tenue); }
+        .crm button:disabled { opacity:.5; cursor:not-allowed; }
+        .crm button:focus-visible, .crm label:focus-within input, #main-content .crm :is(input,select,textarea):focus-visible {
+            outline:2px solid var(--acento) !important; outline-offset:1px;
+        }
+        .crm-barra { padding:1rem 1.1rem; }
+        .crm-pestanas { background:var(--tenue); display:inline-flex; padding:.22rem; border-radius:.7rem; gap:.2rem; }
+        .crm-pestanas button { padding:.48rem .7rem; color:var(--gris); }
+        .crm-pestanas button[aria-pressed="true"] { background:var(--base); color:var(--acento); box-shadow:0 1px 5px #0b192c23; }
+        .crm-buscar { position:relative; width:min(100%,23rem); }
+        .crm-buscar svg { position:absolute; top:50%; transform:translateY(-50%); left:.75rem; color:var(--acento); }
+        .crm :is(input,select,textarea) { min-width:0; width:100%; padding:.65rem .72rem; border-radius:.55rem; font-size:.87rem; }
+        #crm-filtro { padding-left:2.25rem; }
+        .crm-nota, .crm small { display:block; font-size:.79rem; color:var(--gris); line-height:1.5; font-weight:500; }
+        #crm-ayuda, #crm-aviso { padding:0 1.1rem .85rem; }
+        #crm-aviso { color:var(--acento); font-weight:600; }
+        #crm-aviso[data-error="true"], #crm-estado-cot[data-error="true"], #crm-error, #crm-error-uso { color:var(--error); }
+        #crm-error, #crm-error-uso { margin:.5rem 0; font-weight:600; font-size:.82rem; }
+        .crm-fila { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1.15fr) minmax(0,.85fr) 8.7rem; gap:1rem; align-items:center; padding:.88rem 1.15rem; border-top:1px solid var(--borde); }
+        .crm-fila > * { min-width:0; }
+        .crm-fila strong { display:block; font-size:.87rem; font-weight:730; }
+        .crm-columnas { background:var(--tenue); color:var(--gris); font-size:.72rem; letter-spacing:.05em; font-weight:750; text-transform:uppercase; padding-block:.7rem; }
+        .crm-identidad { display:flex; align-items:center; gap:.7rem; min-width:0; }
+        .crm-iniciales { display:grid; place-items:center; flex:none; width:2.5rem; height:2.5rem; border-radius:50%; background:var(--tenue); color:var(--acento); font-weight:800; font-size:.8rem; }
+        .crm-hist-btn { text-align:left; padding:.18rem 0 0; }
+        .crm-vacio { padding:3.1rem 1rem; margin:auto; max-width:34rem; text-align:center; }
+        .crm-vacio > span { font-size:1.6rem; display:block; margin-bottom:.55rem; }
+        .crm-vacio p { margin:.5rem auto 1rem; }
+        .crm-pie { border-top:1px solid var(--borde); padding:.82rem 1.12rem; }
+        dialog.crm { margin:auto; padding:0; width:min(43rem,94vw); max-width:94vw; max-height:92vh; max-height:92dvh; box-shadow:0 20px 80px #06183438; }
+        dialog.crm::backdrop { background:#06183480; backdrop-filter:blur(3px); }
+        dialog.crm { scroll-padding-block:1rem 7.5rem; overscroll-behavior:contain; }
+        dialog.crm .crm-cabecera { padding:1rem 1.3rem; border-bottom:1px solid var(--borde); margin:0; flex-wrap:nowrap; }
+        dialog.crm h3 { font-size:1.2rem; line-height:1.35; font-weight:800; }
+        .crm-cerrar { font-size:1.4rem; color:var(--gris); width:2rem; height:2rem; flex:none; }
+        .crm-cuerpo { padding:1.2rem 1.3rem; }
+        dialog.crm .crm-pie { position:sticky; bottom:0; background:var(--base); }
+        .crm-dos { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.8rem 1rem; }
+        .crm-ancho { grid-column:1/-1; }
+        .crm-dos label { display:flex; flex-direction:column; min-width:0; gap:.28rem; font-size:.78rem; font-weight:700; }
+        .crm-sub { margin:1rem 0 .5rem; }
+        .crm-contacto { border-radius:.8rem; border:1px solid var(--borde); padding:.75rem 1rem 1rem; margin-top:.6rem; min-width:0; }
+        .crm-contacto .crm-linea { margin-bottom:.45rem; }
+        .crm-contacto .crm-link { color:var(--error); }
+        .crm-contacto .crm-dos { gap:.6rem .9rem; }
+        #crm-datos .crm-linea { margin-bottom:1rem; }
+        #crm-opciones, #crm-hist-lista { margin-top:1rem; }
+        .crm-opcion { display:block; width:100%; text-align:left; border-top:1px solid var(--borde); padding:.85rem .5rem; }
+        .crm-opcion strong { font-weight:750; color:var(--acento); }
+        #sec-clientes { container-type:inline-size; }
+        @container (max-width: 800px) {
+            .crm-columnas { display:none; }
+            .crm-fila:not(.crm-columnas) { grid-template-columns:minmax(0,1fr) auto; gap:.6rem; }
+            .crm-identidad { grid-column:1/-1; }
+            .crm-fila .crm-acciones { grid-column:1/-1; justify-content:flex-start; }
+            .crm-fila .crm-asignado { max-width:9rem; }
+        }
+        @container (max-width: 480px) {
+            .crm-fila:not(.crm-columnas) { grid-template-columns:minmax(0,1fr); }
+            .crm-fila .crm-asignado { max-width:none; }
+            .crm-barra, .crm-fila, .crm-pie { padding:.85rem; }
+            .crm-pestanas button { padding:.45rem .4rem; font-size:.75rem; }
+        }
+        @media (max-width: 620px) {
+            .crm-dos { grid-template-columns:minmax(0,1fr); }
+            .crm :is(input,textarea,select) { font-size:1rem; }
+            .crm input::placeholder { font-size:.85rem; }
+            dialog.crm .crm-pie .crm-acciones { flex:1 0 auto; }
+            dialog.crm .crm-cabecera, .crm-cuerpo, dialog.crm .crm-pie { padding:.8rem; }
+            .crm-contacto { padding:.7rem; }
+            .crm-acciones { gap:.35rem; }
+        }
+        @media print { #panel-cotizaciones, dialog.crm { display:none !important; } }
     </style>
     <!-- Librerías de Word -->
     <script src="https://cdn.jsdelivr.net/npm/pizzip@3.1.4/dist/pizzip.min.js"></script>
@@ -895,6 +978,9 @@
             <button onclick="mostrarSeccion('cotizaciones')" title="Crear Cotización" class="liquid-nav-btn text-left mb-2.5 py-2.5 px-3 hover:text-[#0E859F] font-bold flex items-center gap-3 w-full justify-center md:justify-start">
                 <span class="text-xl">📄</span> <span class="sidebar-text">Crear Cotización</span>
             </button>
+            <button type="button" id="btn-clientes" onclick="mostrarSeccion('clientes')" title="Clientes" aria-label="Clientes" class="liquid-nav-btn text-left mb-2.5 py-2.5 px-3 hover:text-[#0E859F] font-bold flex items-center gap-3 w-full justify-center md:justify-start">
+                <span class="text-xl" aria-hidden="true">🏢</span> <span class="sidebar-text">Clientes</span>
+            </button>
             <button onclick="mostrarSeccion('catalogo')" title="Catálogo" class="liquid-nav-btn text-left mb-2.5 py-2.5 px-3 hover:text-[#0E859F] font-bold flex items-center gap-3 w-full justify-center md:justify-start">
                 <span class="text-xl">📦</span> <span class="sidebar-text">Catálogo</span>
             </button>
@@ -941,6 +1027,113 @@
 
         <!-- Contenedor Principal Sin Bordes -->
         <div class="flex-1 p-4 overflow-y-auto relative z-10" id="main-content">
+
+            <!-- Directorio de clientes -->
+            <section id="sec-clientes" class="crm hidden relative z-10" aria-labelledby="crm-titulo">
+                <div class="crm-linea crm-cabecera">
+                    <h3 id="crm-titulo" class="text-2xl font-extrabold">Clientes <span class="az-gradient-text">AlphaZero</span></h3>
+                    <button type="button" id="crm-nuevo" class="crm-btn az-gradient-btn">＋ Nuevo cliente</button>
+                </div>
+                <div class="crm-panel">
+                    <div class="crm-linea crm-barra">
+                        <div class="crm-pestanas" role="group" aria-label="Origen de clientes">
+                            <button type="button" id="crm-directorio" aria-pressed="true">Directorio</button>
+                            <button type="button" id="crm-sugerencias" aria-pressed="false">Desde cotizaciones</button>
+                        </div>
+                        <label class="crm-buscar">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+                            <input type="search" id="crm-filtro" placeholder="Nombre, RFC o contacto" aria-label="Buscar cliente, RFC, contacto o vendedor">
+                        </label>
+                    </div>
+                    <p id="crm-ayuda" class="crm-nota" hidden>Estos nombres aparecen en cotizaciones y aún no están en el directorio. Revisa los datos de cada ficha antes de registrarla.</p>
+                    <div id="crm-aviso" role="status" hidden></div>
+                    <div id="crm-lista"></div>
+                    <div class="crm-linea crm-pie">
+                        <span id="crm-conteo" class="crm-nota" role="status"></span>
+                        <div id="crm-paginas">
+                            <button type="button" class="crm-btn" id="crm-atras">Anterior</button>
+                            <button type="button" class="crm-btn" id="crm-siguiente">Siguiente</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Las fichas y las cotizaciones se guardan por separado. -->
+            <dialog id="crm-editor" class="crm" aria-labelledby="crm-encabezado">
+                <form id="crm-form" autocomplete="off">
+                    <div class="crm-linea crm-cabecera">
+                        <h3 id="crm-encabezado">Nuevo cliente</h3>
+                        <button type="button" class="crm-cerrar" aria-label="Cerrar ficha" data-cerrar>×</button>
+                    </div>
+                    <div class="crm-cuerpo">
+                        <div class="crm-dos">
+                            <label>Nombre o razón social *<input id="crm-nombre" maxlength="220" required autofocus placeholder="Nombre del cliente"></label>
+                            <label>RFC<input id="crm-rfc" maxlength="16" placeholder="Opcional" autocapitalize="characters" class="uppercase"></label>
+                            <label>Vendedor responsable<select id="crm-vendedor"></select></label>
+                            <label>Condiciones de pago<input id="crm-pago" maxlength="300" placeholder="Ej. Crédito a 30 días"></label>
+                            <label class="crm-ancho">Dirección principal<input id="crm-direccion" maxlength="500" placeholder="Calle, número, colonia, ciudad y C.P."></label>
+                            <label class="crm-ancho">Sucursales o plantas<textarea id="crm-sedes" maxlength="3500" rows="2" placeholder="Una ubicación por línea, con su dirección de entrega"></textarea></label>
+                        </div>
+                        <div class="crm-linea crm-sub">
+                            <h4>Contactos</h4>
+                            <button type="button" class="crm-link" id="crm-agregar">＋ Agregar contacto</button>
+                        </div>
+                        <div id="crm-contactos"></div>
+                    </div>
+                    <div class="crm-pie">
+                        <p id="crm-error" role="alert" hidden></p>
+                        <div class="crm-linea">
+                            <span class="crm-nota">* Campo obligatorio</span>
+                            <div class="crm-acciones">
+                                <button type="button" class="crm-btn" data-cerrar>Cancelar</button>
+                                <button type="submit" id="crm-guardar" class="crm-btn az-gradient-btn">Guardar cliente</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </dialog>
+
+            <dialog id="crm-historial" class="crm" aria-labelledby="crm-hist-titulo">
+                <div class="crm-linea crm-cabecera">
+                    <h3 id="crm-hist-titulo">Historial de cotizaciones</h3>
+                    <button type="button" class="crm-cerrar" aria-label="Cerrar historial" data-cerrar>×</button>
+                </div>
+                <div class="crm-cuerpo">
+                    <h4 id="crm-hist-nombre"></h4>
+                    <p class="crm-nota">Se muestra la última revisión de cada cotización que coincide con el cliente. Las coincidencias por nombre se indican por separado.</p>
+                    <div id="crm-hist-lista"></div>
+                </div>
+            </dialog>
+
+            <dialog id="crm-elegir" class="crm" aria-labelledby="crm-elegir-titulo">
+                <div class="crm-linea crm-cabecera">
+                    <h3 id="crm-elegir-titulo">Elegir cliente</h3>
+                    <button type="button" class="crm-cerrar" aria-label="Cerrar selector" data-cerrar>×</button>
+                </div>
+                <div class="crm-cuerpo">
+                    <div id="crm-seleccion">
+                        <input type="search" id="crm-busqueda" placeholder="Buscar por nombre, RFC o contacto" aria-label="Buscar en el directorio" autocomplete="off" autofocus>
+                        <div id="crm-opciones"></div>
+                    </div>
+                    <div id="crm-datos" hidden>
+                        <div class="crm-linea">
+                            <h4 id="crm-elegido"></h4>
+                            <button type="button" class="crm-link" id="crm-cambiar">Cambiar</button>
+                        </div>
+                        <div class="crm-dos">
+                            <label class="crm-ancho">Contacto<select id="crm-persona"></select></label>
+                            <label class="crm-ancho">Lugar de entrega<select id="crm-lugar"></select></label>
+                            <label class="crm-ancho">Condiciones de pago<input id="crm-condiciones" maxlength="300"></label>
+                        </div>
+                        <p class="crm-nota mt-3" id="crm-efecto"></p>
+                    </div>
+                    <p id="crm-error-uso" role="alert" hidden></p>
+                </div>
+                <div class="crm-pie crm-acciones">
+                    <button type="button" class="crm-btn" data-cerrar>Cancelar</button>
+                    <button type="button" class="crm-btn az-gradient-btn" id="crm-usar" hidden>Usar en cotización</button>
+                </div>
+            </dialog>
 
             <!-- SECCIÓN: SEGUIMIENTO COMERCIAL (Solo Master) -->
             <div id="sec-seguimiento" class="hidden relative z-10 pb-8">
@@ -1501,7 +1694,15 @@
                             </button>
                         </div>
 
-                        <h4 class="font-bold mb-2 text-[#0B192C]">Datos Comerciales</h4>
+                        <div class="crm crm-linea mb-2">
+                            <h4>Datos comerciales</h4>
+                            <div class="crm-acciones">
+                                <button type="button" id="crm-buscar-cot" class="crm-link">Elegir cliente</button>
+                                <button type="button" id="crm-alta-cot" class="crm-link">＋ Registrar</button>
+                            </div>
+                        </div>
+                        <input type="hidden" id="cot-cliente-id">
+                        <p id="crm-estado-cot" class="crm crm-nota mb-2" role="status" hidden></p>
                         <input type="text" id="cot-cliente" placeholder="Cliente" class="p-2 w-full mb-2 rounded-lg text-sm" onchange="guardarEstadoCotizaciones()">
                         <input type="text" id="cot-referencia" placeholder="Referencia de cotización" class="p-2 w-full mb-2 rounded-lg text-sm" onchange="guardarEstadoCotizaciones()">
                         <input type="text" id="cot-contacto" placeholder="Datos de contacto" class="p-2 w-full mb-2 rounded-lg text-sm" onchange="guardarEstadoCotizaciones()">
@@ -1647,102 +1848,10 @@
         </div>
     </div>
 
-    <script>
-        // Rociador colgante integrado en el HTML. El navegador mueve el cursor de forma nativa.
-        (() => {
-            const icono = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-                <defs>
-                    <linearGradient id="laton">
-                        <stop stop-color="#a5541c"/><stop offset=".24" stop-color="#ffd38b"/>
-                        <stop offset=".42" stop-color="#fff0af"/><stop offset=".73" stop-color="#cf7026"/>
-                        <stop offset="1" stop-color="#ffcb71"/>
-                    </linearGradient>
-                </defs>
-                <path fill="white" stroke="white" stroke-width="2.8" stroke-linejoin="round"
-                    d="M10 2h12v5h4v4h-1l-1 7-6 6v1h7v3h-7l-2 2-2-2H7v-3h7v-1l-6-6-1-7H6V7h4Z"/>
-                <g stroke="#152437" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" fill="url(#laton)">
-                    <rect x="10" y="2" width="12" height="6" rx="1"/>
-                    <path stroke-width=".9" d="M10 4.5 22 4M10 6.5 22 6"/>
-                    <path fill="#d9eff6" d="M8 10h16l-1.5 7-6.5 6-6.5-6Z"/>
-                    <path fill-rule="evenodd" d="M7 10h18l-1.5 8-5.5 5.5V26h-4v-2.5L8.5 18Z
-                        M10.5 11l1.2 5.5 4.3 4.2 4.3-4.2 1.2-5.5Z"/>
-                    <path fill="#f32c26" stroke="#88181b" stroke-width="1.1"
-                        d="M14.8 10h2.4v2c1.7 2.5 1.4 5.4 0 6.8V21h-2.4v-2.2c-1.4-1.4-1.7-4.3 0-6.8Z"/>
-                    <path stroke="#ffd6bb" stroke-width="1" d="M15.3 13.5v3"/>
-                    <path d="M7.5 7h17L26 8v3H6V8Z"/>
-                    <path d="M7 25h18v2.5h-7l-2 2.5-2-2.5H7Z"/>
-                    <path stroke-width="1" d="M10 26v1.5m3-1.5v1.5m6-1.5v1.5m3-1.5v1.5"/>
-                </g>
-            </svg>`;
-            const raiz = document.documentElement;
-            raiz.style.setProperty('--cursor-rociador', `url("data:image/svg+xml,${encodeURIComponent(icono)}") 16 29`);
-            raiz.classList.add('az-rociador');
-
-            const reducirMovimiento = matchMedia('(prefers-reduced-motion: reduce)');
-            document.addEventListener('click', e => {
-                // No generar agua al activar controles con el teclado o mediante código.
-                if (e.button !== 0 || e.detail === 0 || reducirMovimiento.matches) return;
-                const lienzo = document.createElement('canvas');
-                const escala = Math.min(window.devicePixelRatio || 1, 2);
-                lienzo.className = 'az-agua';
-                lienzo.setAttribute('aria-hidden', 'true');
-                lienzo.style.left = e.clientX + 'px';
-                lienzo.style.top = e.clientY + 'px';
-                lienzo.width = 200 * escala;
-                lienzo.height = 128 * escala;
-                const ctx = lienzo.getContext('2d');
-                if (!ctx) return;
-                ctx.scale(escala, escala);
-                ctx.translate(100, 24);
-                ctx.lineCap = 'round';
-                document.body.appendChild(lienzo);
-
-                // Dos ráfagas en abanico. Cada gota describe una parábola y deja una estela breve.
-                const gotas = Array.from({ length: 38 }, (_, i) => {
-                    const angulo = ((i % 19) - 9 + Math.random() * .6 - .3) * .19;
-                    const alcance = 46 + Math.random() * 44;
-                    return {
-                        dx: Math.sin(angulo) * alcance,
-                        dy: Math.cos(angulo) * alcance * .55,
-                        retraso: (i < 19 ? 0 : 75) + Math.random() * 42,
-                        duracion: 330 + Math.random() * 155,
-                        grosor: 1.6 + Math.random() * 1.9,
-                        color: ['#0284dc', '#06b6e2', '#2699f5'][i % 3]
-                    };
-                });
-                const inicio = performance.now();
-                function animar(ahora) {
-                    const ms = ahora - inicio;
-                    if (ms > 610 || reducirMovimiento.matches) { lienzo.remove(); return; }
-                    ctx.clearRect(-100, -24, 200, 128);
-                    for (const g of gotas) {
-                        const t = (ms - g.retraso) / g.duracion;
-                        if (t < 0 || t >= 1) continue;
-                        const cola = Math.max(0, t - .17 * (1 - t));
-                        const x = g.dx * t, y = g.dy * t + 48 * t * t;
-                        ctx.globalAlpha = Math.min(.92, (1 - t) * 2);
-                        ctx.strokeStyle = g.color;
-                        ctx.lineWidth = g.grosor * (1 - .4 * t);
-                        ctx.beginPath();
-                        ctx.moveTo(g.dx * cola, g.dy * cola + 48 * cola * cola);
-                        ctx.lineTo(x, y);
-                        ctx.stroke();
-                        ctx.fillStyle = '#dffaff';
-                        ctx.beginPath();
-                        ctx.arc(x, y - .4, ctx.lineWidth * .28, 0, Math.PI * 2);
-                        ctx.fill();
-                    }
-                    requestAnimationFrame(animar);
-                }
-                requestAnimationFrame(animar);
-            }, { capture: true, passive: true });
-        })();
-    </script>
-
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged, deleteUser } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-auth.js";
-        import { getFirestore, collection, doc, setDoc, getDocs, deleteDoc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-firestore.js";
+        import { getFirestore, collection, doc, setDoc, getDocs, deleteDoc, getDoc, updateDoc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyCx5JgD1CHWVlbswhiBF3PbgM-OMGgSMZ4",
@@ -2139,7 +2248,7 @@
         // --- FUNCIONES AUXILIARES DE DATOS, VERSIONES Y ORDENAMIENTO ALFANUMÉRICO DE PARTIDAS ---
         function crearDatosMonedaVacios() {
             return {
-                folioMid: '', folioEnd: '', cliente: '', referencia: '', contacto: '',
+                folioMid: '', folioEnd: '', clienteId: '', cliente: '', referencia: '', contacto: '',
                 lugar: '', pago: '', vigencia: '', plazo: '', notas: '',
                 empresa: 'US FIRE', vendedorId: '', tipoPropuesta: 'economica'
             };
@@ -2150,6 +2259,7 @@
             return {
                 folioMid: d.folioMid || '',
                 folioEnd: d.folioEnd || '',
+                clienteId: d.clienteId || '',
                 cliente: d.cliente || '',
                 referencia: d.referencia || '',
                 contacto: d.contacto || '',
@@ -2187,12 +2297,17 @@
         function completarDatosFaltantes(destino, origen) {
             const dest = extraerDatosMoneda(destino);
             const orig = extraerDatosMoneda(origen);
+            const mismoCliente = dest.clienteId && orig.clienteId
+                ? dest.clienteId === orig.clienteId
+                : !dest.cliente || !orig.cliente || normalizarSeg(dest.cliente) === normalizarSeg(orig.cliente);
+            if (!dest.cliente && orig.cliente) dest.clienteId = orig.clienteId;
             const campos = [
                 'folioMid', 'folioEnd', 'cliente', 'referencia', 'contacto',
                 'lugar', 'pago', 'vigencia', 'plazo', 'notas',
                 'empresa', 'vendedorId', 'tipoPropuesta'
             ];
             campos.forEach(k => {
+                if (!mismoCliente && ['contacto','lugar','pago'].includes(k)) return;
                 if (!String(dest[k] || '').trim() && String(orig[k] || '').trim()) {
                     dest[k] = orig[k];
                 }
@@ -2721,6 +2836,7 @@
             return {
                 folioMid: document.getElementById('cot-folio-mid').value,
                 folioEnd: document.getElementById('cot-folio-end').value,
+                clienteId: document.getElementById('cot-cliente-id').value,
                 cliente: document.getElementById('cot-cliente').value,
                 referencia: document.getElementById('cot-referencia').value,
                 contacto: document.getElementById('cot-contacto').value,
@@ -2738,7 +2854,9 @@
         function escribirFormularioDatosUI(d, moneda) {
             document.getElementById('cot-folio-mid').value = d.folioMid || '';
             document.getElementById('cot-folio-end').value = d.folioEnd || '';
+            document.getElementById('cot-cliente-id').value = d.clienteId || '';
             document.getElementById('cot-cliente').value = d.cliente || '';
+            directorioClientes.cambioCotizacion();
             document.getElementById('cot-referencia').value = d.referencia || '';
             document.getElementById('cot-contacto').value = d.contacto || '';
             document.getElementById('cot-lugar').value = d.lugar || '';
@@ -3652,6 +3770,495 @@
             await signOut(auth);
         };
 
+        // Directorio compartido. Las cotizaciones conservan los datos que se usaron al emitirlas.
+        const directorioClientes = (() => {
+            const el = id => document.getElementById('crm-' + id);
+            const cotCampo = id => document.getElementById('cot-' + id);
+            const texto = valor => String(valor ?? '').trim();
+            const clave = valor => normalizarSeg(valor).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+            const rfc = valor => texto(valor).toUpperCase().replace(/[\s-]/g, '');
+            const camposContacto = ['nombre', 'puesto', 'correo', 'telefono', 'whatsapp'];
+            const porPagina = 20;
+            let clientes = [], sugerencias = [], coincidencias = new Map(), vendedoresPorId = new Map();
+            let estado = 'cargando', desconectar = null, sesion = 0, pagina = 0, sugeridos = false;
+            let editado = null, desdeCot = false, guardando = false, elegido = null, nueva = false;
+            let historial = [], filas = [], opciones = [], limite = 15;
+            const contactoTexto = c => c ? [c.nombre, c.puesto, c.correo, c.telefono,
+                c.whatsapp && 'WhatsApp ' + c.whatsapp].filter(Boolean).join(' · ') : '';
+            const buscarTexto = c => clave([c.nombre, c.rfc, c.direccion, c.sedes,
+                vendedoresPorId.get(c.vendedorId)?.nombre, ...c.contactos.map(contactoTexto)].join(' '));
+            const ordenar = (a, b) => a.nombre.localeCompare(b.nombre, 'es', { sensitivity:'base', numeric:true });
+
+            function mensaje(id, valor = '', error = false) {
+                const elemento = el(id);
+                elemento.textContent = valor;
+                elemento.hidden = !valor;
+                elemento.dataset.error = String(error);
+            }
+            function explicar(error, coleccion = 'clientes') {
+                if (error?.code === 'permission-denied') return 'Tu cuenta no tiene permiso para esta operación en la colección «' + coleccion + '» de Firestore. Consulta al administrador.';
+                if (error?.code === 'unavailable') return 'No se pudo conectar con Firestore. Revisa la conexión e inténtalo de nuevo.';
+                return error?.message || 'No se pudo completar la operación. Inténtalo de nuevo.';
+            }
+            function actualizarAcceso() {
+                ['nuevo', 'alta-cot', 'buscar-cot'].forEach(id => el(id).disabled = estado !== 'listo');
+            }
+            function cerrarSesion() {
+                sesion++;
+                desconectar?.();
+                desconectar = null;
+                clientes = []; sugerencias = []; historial = []; filas = []; opciones = [];
+                coincidencias.clear(); vendedoresPorId.clear();
+                editado = elegido = null;
+                guardando = desdeCot = sugeridos = false;
+                pagina = 0;
+                estado = 'cargando';
+                actualizarAcceso();
+                document.querySelectorAll('dialog.crm[open]').forEach(d => d.close());
+                el('form').reset();
+                ['contactos','lista','opciones','hist-lista','vendedor','persona','lugar','elegido','hist-nombre','efecto'].forEach(id => el(id).replaceChildren());
+                ['filtro','busqueda','condiciones'].forEach(id => el(id).value = '');
+                ['aviso','estado-cot','error','error-uso'].forEach(id => mensaje(id));
+                cotCampo('cliente-id').value = '';
+                bloquearEdicion(false);
+            }
+            function conectar() {
+                desconectar?.();
+                const token = ++sesion;
+                estado = 'cargando';
+                actualizarAcceso();
+                mensaje('aviso');
+                mensaje('estado-cot');
+                if (!el('lista').closest('section').classList.contains('hidden')) mostrar();
+                // Los permisos de este módulo no deben impedir que se cargue el cotizador.
+                desconectar = onSnapshot(collection(db, 'clientes'), snap => {
+                    if (token !== sesion) return;
+                    clientes = snap.docs.map(docCliente => {
+                        const d = docCliente.data();
+                        return { ...d, id:docCliente.id, nombre:texto(d.nombre),
+                            contactos:Array.isArray(d.contactos) ? d.contactos.filter(Boolean) : [] };
+                    }).filter(c => c.nombre).sort(ordenar);
+                    estado = 'listo';
+                    actualizarAcceso();
+                    if (!el('lista').closest('section').classList.contains('hidden')) mostrar();
+                    if (el('elegir').open && !elegido) listarOpciones();
+                }, error => {
+                    if (token !== sesion) return;
+                    estado = 'error';
+                    clientes = [];
+                    actualizarAcceso();
+                    mensaje('aviso', explicar(error), true);
+                    mensaje('estado-cot', 'Directorio no disponible. Puedes capturar los datos manualmente.');
+                    if (!el('lista').closest('section').classList.contains('hidden')) mostrar();
+                    if (el('editor').open) mensaje('error', explicar(error));
+                    if (el('elegir').open) mensaje('error-uso', explicar(error));
+                });
+            }
+
+            // Una sola entrada por cotización y cliente. Las propuestas antiguas se comparan
+            // por nombre y nunca se modifican al dar de alta un cliente.
+            function indexar() {
+                vendedoresPorId = new Map(obtenerVendedoresAgrupados(null).map(v => [v.key, v]));
+                const porNombre = new Map(clientes.map(c => [clave(c.nombre), c]));
+                const pendientes = new Map();
+                coincidencias = new Map();
+                for (let i = cotizaciones.length - 1; i >= 0; i--) {
+                    const cot = cotizaciones[i], vistos = new Set();
+                    const versiones = cot.versiones?.length ? cot.versiones : [cot];
+                    for (let j = versiones.length - 1; j >= 0; j--) {
+                        const v = versiones[j];
+                        for (const mon of v.monedaActiva === 'USD' ? ['USD','MXN'] : ['MXN','USD']) {
+                            const d = v['datos' + mon], nombre = texto(d?.cliente), k = clave(nombre);
+                            if (!k || k === 'sin cliente') continue;
+                            const id = d.clienteId || porNombre.get(k)?.id;
+                            const key = id ? 'id:' + id : 'nombre:' + k;
+                            if (vistos.has(key)) continue;
+                            vistos.add(key);
+                            if (!coincidencias.has(key)) coincidencias.set(key, []);
+                            coincidencias.get(key).push({ i, j, mon, d, v, cot, porNombre:!d.clienteId });
+                            if (id || pendientes.has(k)) continue;
+                            const contacto = texto(d.contacto);
+                            const tipo = /^[^\s@]+@[^\s@]+$/.test(contacto) ? 'correo' :
+                                /^[\d+(). -]{7,}$/.test(contacto) ? 'telefono' : 'nombre';
+                            pendientes.set(k, { nombre, direccion:texto(d.lugar), pago:texto(d.pago),
+                                vendedorId:d.vendedorId || '', contactos:contacto ? [{[tipo]:contacto}] : [] });
+                        }
+                    }
+                }
+                sugerencias = [...pendientes.values()].sort(ordenar);
+            }
+            const registros = c => coincidencias.get(c.id ? 'id:' + c.id : 'nombre:' + clave(c.nombre)) || [];
+            function mostrar() {
+                indexar();
+                el('directorio').setAttribute('aria-pressed', String(!sugeridos));
+                el('sugerencias').setAttribute('aria-pressed', String(sugeridos));
+                el('ayuda').hidden = !sugeridos || estado !== 'listo';
+                dibujar();
+            }
+            function filtrar(origen, valor) {
+                const q = clave(valor);
+                if (!q) return origen;
+                const palabras = q.split(' ');
+                return origen.filter(c => {
+                    const ficha = buscarTexto(c);
+                    return palabras.every(p => ficha.includes(p)) ||
+                        (/^\d+$/.test(q) && ficha.replaceAll(' ', '').includes(q));
+                });
+            }
+            function dibujar() {
+                const lista = el('lista'), fuente = sugeridos ? sugerencias : clientes;
+                const todos = estado === 'listo' ? filtrar(fuente, el('filtro').value) : [];
+                pagina = Math.min(pagina, Math.max(0, Math.ceil(todos.length / porPagina) - 1));
+                const inicio = pagina * porPagina;
+                filas = todos.slice(inicio, inicio + porPagina);
+                el('atras').disabled = !pagina;
+                el('siguiente').disabled = inicio + filas.length >= todos.length;
+                el('paginas').hidden = todos.length <= porPagina;
+                el('conteo').textContent = todos.length === 1 ? '1 cliente' :
+                    todos.length ? `${inicio+1}–${inicio+filas.length} de ${todos.length} clientes` : '';
+                el('conteo').parentElement.hidden = !todos.length;
+                if (!filas.length) {
+                    let titulo, detalle = '', accion = '', boton = '';
+                    if (estado === 'cargando') titulo = 'Cargando directorio…';
+                    else if (estado === 'error') { titulo = 'Directorio no disponible'; accion = 'reintentar'; boton = 'Reintentar'; }
+                    else if (el('filtro').value.trim()) { titulo = 'Sin coincidencias'; accion = 'limpiar'; boton = 'Limpiar búsqueda'; }
+                    else if (sugeridos) titulo = 'No hay nombres pendientes de registrar';
+                    else {
+                        titulo = 'Registra a tu primer cliente';
+                        detalle = 'Guarda sus contactos y condiciones de pago para reutilizarlos al cotizar.';
+                        accion = sugerencias.length ? 'sugerencias' : 'nuevo';
+                        boton = sugerencias.length ? 'Revisar nombres de cotizaciones (' + sugerencias.length + ')' : '＋ Nuevo cliente';
+                    }
+                    lista.innerHTML = `<div class="crm-vacio"><span aria-hidden="true">🏢</span><h4>${titulo}</h4>
+                        <p class="crm-nota">${detalle}</p>${accion ? `<button class="crm-btn" data-accion="${accion}">${boton}</button>` : ''}</div>`;
+                    return;
+                }
+                lista.innerHTML = `<div class="crm-fila crm-columnas"><span>Cliente</span><span>Contacto</span><span>Vendedor</span><span class="text-right">Acciones</span></div>` +
+                    filas.map((c, n) => {
+                        const iniciales = c.nombre.split(/\s+/).slice(0,2).map(s => s[0]).join('').toUpperCase();
+                        const p = c.contactos[0] || {}, v = vendedoresPorId.get(c.vendedorId);
+                        const cantidad = registros(c).length;
+                        return `<div class="crm-fila" data-n="${n}">
+                            <div class="crm-identidad">
+                                <span class="crm-iniciales" aria-hidden="true">${esc(iniciales)}</span>
+                                <div><strong>${esc(c.nombre)}</strong>${c.rfc ? `<small>${esc(c.rfc)}</small>` : ''}
+                                ${cantidad ? `<button class="crm-link crm-hist-btn" data-accion="historial">${cantidad} ${cantidad === 1 ? 'cotización' : 'cotizaciones'} ↗</button>` : '<small>Sin cotizaciones</small>'}</div>
+                            </div>
+                            <div>${esc(p.nombre || p.correo || p.telefono || p.whatsapp || 'Sin contacto')}
+                                ${p.nombre ? `<small>${esc(p.correo || p.telefono || p.whatsapp)}</small>` : ''}
+                                ${c.contactos.length > 1 ? `<small>+${c.contactos.length - 1} más</small>` : ''}</div>
+                            <div class="crm-asignado">${esc(v?.nombre || 'Sin asignar')}<small>${esc(v?.empresa)}</small></div>
+                            <div class="crm-acciones">${sugeridos ? '<button class="crm-btn" data-accion="registrar">Registrar</button>' :
+                                '<button class="crm-link" data-accion="editar">Editar</button><button class="crm-btn" data-accion="cotizar" title="Crear una nueva cotización">Cotizar</button>'}</div>
+                        </div>`;
+                    }).join('');
+            }
+            function cambiarVista(desde) {
+                sugeridos = desde; pagina = 0; el('filtro').value = '';
+                if (estado === 'listo') mensaje('aviso');
+                mostrar();
+            }
+            el('directorio').onclick = () => cambiarVista(false);
+            el('sugerencias').onclick = () => cambiarVista(true);
+            el('filtro').oninput = () => {
+                if (estado === 'listo') mensaje('aviso');
+                pagina = 0; dibujar();
+            };
+            el('atras').onclick = () => { pagina--; dibujar(); el('filtro').scrollIntoView({block:'nearest'}); };
+            el('siguiente').onclick = () => { pagina++; dibujar(); el('filtro').scrollIntoView({block:'nearest'}); };
+            el('lista').onclick = e => {
+                const boton = e.target.closest('[data-accion]');
+                if (!boton) return;
+                const c = filas[Number(boton.closest('[data-n]')?.dataset.n)];
+                switch (boton.dataset.accion) {
+                    case 'reintentar': conectar(); break;
+                    case 'limpiar': cambiarVista(sugeridos); break;
+                    case 'sugerencias': cambiarVista(true); break;
+                    case 'nuevo': editar(); break;
+                    case 'registrar': case 'editar': editar(c); break;
+                    case 'historial': verHistorial(c); break;
+                    case 'cotizar': abrirSelector(c); break;
+                }
+            };
+
+            function verHistorial(c) {
+                historial = registros(c);
+                el('hist-nombre').textContent = c.nombre;
+                el('hist-lista').innerHTML = historial.map(({ i, j, mon, d, v, cot, porNombre }, n) => {
+                    const anio = String(parsearFechaVersion(cot.versiones?.[0] || v, cot).date.getFullYear()).slice(-2);
+                    const folio = d.folioMid ? ` · NO-${d.folioMid}-${anio}` : '';
+                    return `<button class="crm-opcion" data-hist="${n}"><strong>Cot. ${i+1}${esc(folio)} · ${esc(obtenerEtiquetaVersion(v,j))} ↗</strong>
+                        <small>${esc(d.referencia || 'Sin referencia')} · ${mon} · ${esc(v.fechaHora)}${porNombre ? ' · Por nombre' : ''}</small></button>`;
+                }).join('');
+                el('historial').showModal();
+                el('historial').scrollTop = 0;
+            }
+            el('hist-lista').onclick = async e => {
+                const item = historial[e.target.closest('[data-hist]')?.dataset.hist];
+                if (!item) return;
+                el('historial').close();
+                const i = cotizaciones.findIndex(c => c.id === item.cot.id);
+                if (i < 0) return;
+                if (i !== cotIndexActiva) await window.cambiarCotizacionTab(i);
+                if (cotizaciones[cotIndexActiva]?.id !== item.cot.id) return;
+                if (cotizaciones[i].versionActiva !== item.j) await window.cambiarVersionCotizacion(item.j);
+                window.mostrarSeccion('cotizaciones');
+                document.getElementById('main-content').scrollTop = 0;
+            };
+
+            // Alta y edición de fichas
+            function renumerar() {
+                [...el('contactos').children].forEach((fila, i) => {
+                    fila.querySelector('strong').textContent = 'Contacto ' + (i + 1);
+                    fila.querySelector('button').setAttribute('aria-label', 'Quitar contacto ' + (i + 1));
+                });
+            }
+            function agregarContacto(dato = {}) {
+                const fila = document.createElement('div');
+                fila.className = 'crm-contacto';
+                fila.innerHTML = `<div class="crm-linea"><strong></strong><button type="button" class="crm-link">Quitar</button></div>
+                    <div class="crm-dos">
+                        <label>Nombre<input name="nombre" maxlength="500"></label>
+                        <label>Puesto o área<input name="puesto" maxlength="130"></label>
+                        <label class="crm-ancho">Correo electrónico<input type="email" name="correo" maxlength="254"></label>
+                        <label>Teléfono<input type="tel" name="telefono" maxlength="70"></label>
+                        <label>WhatsApp<input type="tel" name="whatsapp" maxlength="45"></label>
+                    </div>`;
+                camposContacto.forEach(k => fila.querySelector('[name="' + k + '"]').value = dato[k] || '');
+                fila.querySelector('button').onclick = () => { fila.remove(); renumerar(); el('agregar').focus(); };
+                el('contactos').append(fila);
+                renumerar();
+                return fila;
+            }
+            el('agregar').onclick = () => agregarContacto().querySelector('input').focus();
+            function editar(c = {}, origenCot = false) {
+                if (estado !== 'listo' || guardando) return;
+                editado = c.id ? c : null;
+                desdeCot = origenCot;
+                mensaje('error');
+                el('encabezado').textContent = editado ? 'Editar cliente' : 'Nuevo cliente';
+                el('form').reset();
+                ['nombre','rfc','direccion','sedes','pago'].forEach(k => el(k).value = c[k] || '');
+                const vendedor = el('vendedor');
+                vendedor.replaceChildren(new Option('Sin asignar', ''));
+                obtenerVendedoresAgrupados(null).forEach(v => vendedor.add(new Option(v.nombre + ' · ' + v.empresa, v.key)));
+                const valor = resolverVendedorPorIdOKey(c.vendedorId)?.key || c.vendedorId || '';
+                if (valor && ![...vendedor.options].some(o => o.value === valor)) vendedor.add(new Option('Vendedor no disponible', valor));
+                vendedor.value = valor;
+                el('contactos').replaceChildren();
+                (c.contactos?.length ? c.contactos : [{}]).forEach(agregarContacto);
+                el('editor').showModal();
+                el('editor').scrollTop = 0;
+                el('nombre').focus({preventScroll:true});
+            }
+            el('nuevo').onclick = () => editar();
+            el('alta-cot').onclick = () => {
+                const d = leerFormularioDatosUI();
+                const encontrado = clientes.find(c => c.id === d.clienteId || clave(c.nombre) === clave(d.cliente));
+                if (encontrado) {
+                    mensaje('estado-cot', 'Ya existe una ficha con ese nombre. Pulsa «Elegir cliente» para usarla.');
+                    return;
+                }
+                editar({nombre:d.cliente, direccion:d.lugar, pago:d.pago, vendedorId:d.vendedorId,
+                    contactos:d.contacto ? [{ nombre:d.contacto }] : []}, true);
+            };
+            document.querySelectorAll('dialog.crm [data-cerrar]').forEach(b => {
+                b.onclick = () => b.closest('dialog').close();
+            });
+            function bloquearEdicion(valor) {
+                guardando = valor;
+                el('form').querySelectorAll('button,input,select,textarea').forEach(e => e.disabled = valor);
+                el('guardar').textContent = valor ? 'Guardando…' : 'Guardar cliente';
+            }
+            el('editor').oncancel = e => { if (guardando) e.preventDefault(); };
+            el('form').oninput = () => { if (estado === 'listo') mensaje('error'); };
+
+            el('form').onsubmit = async e => {
+                e.preventDefault();
+                if (guardando || !currentUserKey || estado !== 'listo') return;
+                mensaje('error');
+                const nombre = texto(el('nombre').value), fiscal = rfc(el('rfc').value);
+                if (!clave(nombre)) { mensaje('error','Escribe un nombre o razón social.'); el('nombre').focus(); return; }
+                if (fiscal && !/^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$/.test(fiscal)) {
+                    mensaje('error','Revisa el formato del RFC. Debe tener 12 o 13 caracteres. También puedes dejarlo vacío.');
+                    el('rfc').focus(); return;
+                }
+                const individual = fiscal && !['XAXX010101000','XEXX010101000'].includes(fiscal);
+                const repetido = clientes.find(c => c.id !== editado?.id &&
+                    (clave(c.nombre) === clave(nombre) || (individual && rfc(c.rfc) === fiscal)));
+                if (repetido) {
+                    mensaje('error','Ya existe un registro con ese nombre o RFC. Revisa la ficha de ' + repetido.nombre + '.');
+                    return;
+                }
+                const contactos = [...el('contactos').children].map(fila => Object.fromEntries(
+                    camposContacto.map(k => [k, texto(fila.querySelector('[name="' + k + '"]').value)])
+                )).filter(c => Object.values(c).some(Boolean));
+                const ficha = { nombre, rfc:fiscal, contactos, vendedorId:el('vendedor').value,
+                    direccion:texto(el('direccion').value), sedes:texto(el('sedes').value), pago:texto(el('pago').value),
+                    actualizadoEn:Date.now(), revision:(Number(editado?.revision) || 0) + 1 };
+                const token = sesion, anterior = editado;
+                const ref = anterior ? doc(db,'clientes',anterior.id) : doc(collection(db,'clientes'));
+                bloquearEdicion(true);
+                try {
+                    // No sobrescribir la edición más reciente de otro vendedor.
+                    if (anterior) {
+                        await runTransaction(db, async tx => {
+                            const actual = await tx.get(ref);
+                            if (!actual.exists() || actual.data().revision !== anterior.revision) {
+                                throw new Error('Otra persona modificó la ficha. Vuelve a abrirla antes de guardar.');
+                            }
+                            tx.update(ref, ficha);
+                        });
+                    } else {
+                        await setDoc(ref, { ...ficha, creadoEn:ficha.actualizadoEn });
+                    }
+                    if (token !== sesion) return;
+                    const guardado = { ...ficha, id:ref.id };
+                    clientes = [...clientes.filter(c => c.id !== ref.id), guardado].sort(ordenar);
+                    el('editor').close();
+                    if (desdeCot) {
+                        mensaje('estado-cot', 'Cliente registrado. Elige los datos que deseas usar en esta cotización.');
+                        abrirSelector(guardado, false);
+                    } else {
+                        sugeridos = false;
+                        el('filtro').value = '';
+                        pagina = Math.floor(clientes.findIndex(c => c.id === ref.id) / porPagina);
+                        mostrar();
+                        mensaje('aviso', nombre + (anterior ? ' · Cambios guardados.' : ' · Cliente registrado.'));
+                        el('aviso').scrollIntoView({block:'nearest'});
+                    }
+                } catch (error) {
+                    if (token === sesion) mensaje('error', 'No se guardó la ficha. ' + explicar(error));
+                } finally {
+                    if (token === sesion) bloquearEdicion(false);
+                }
+            };
+
+            // Elegir datos antes de aplicarlos. Abrir o cancelar este diálogo no escribe en la cotización.
+            function listarOpciones() {
+                opciones = filtrar(clientes, el('busqueda').value);
+                const lista = el('opciones');
+                if (!opciones.length) {
+                    lista.innerHTML = `<p class="crm-nota">${clientes.length ? 'Sin coincidencias.' : 'Aún no hay clientes en el directorio.'}</p>
+                        <button type="button" class="crm-link" id="crm-alta-rapida">＋ Registrar cliente</button>`;
+                    el('alta-rapida').onclick = () => {
+                        el('elegir').close();
+                        editar({ nombre:el('busqueda').value.trim(), vendedorId:cotCampo('vendedor').value }, true);
+                    };
+                    return;
+                }
+                lista.innerHTML = opciones.slice(0, limite).map((c,n) => `<button type="button" class="crm-opcion" data-opcion="${n}">
+                    <strong>${esc(c.nombre)}</strong><small>${esc([c.rfc, c.contactos[0]?.nombre, c.direccion].filter(Boolean).join(' · '))}</small></button>`).join('') +
+                    (opciones.length > limite ? '<button type="button" class="crm-link" data-mas>Ver más clientes</button>' : '');
+            }
+            function verSeleccion() {
+                elegido = null;
+                el('seleccion').hidden = false;
+                el('datos').hidden = el('usar').hidden = true;
+                el('busqueda').value = '';
+                limite = 15;
+                listarOpciones();
+                el('busqueda').focus();
+            }
+            function elegir(c) {
+                elegido = c;
+                el('seleccion').hidden = true;
+                el('datos').hidden = el('usar').hidden = false;
+                el('elegido').textContent = c.nombre;
+                const vigente = nueva ? {} : leerFormularioDatosUI();
+                const misma = vigente.clienteId ? vigente.clienteId === c.id : clave(vigente.cliente) === clave(c.nombre);
+                const contactos = c.contactos.map(contactoTexto).filter(Boolean);
+                const lugares = [c.direccion,...texto(c.sedes).split(/\r?\n/)].map(texto).filter(Boolean);
+                function llenar(id, opciones, anterior) {
+                    const campo = el(id);
+                    campo.replaceChildren(...[...new Set(opciones)].map(t => new Option(t,t)));
+                    if (misma && anterior && !opciones.includes(anterior)) campo.add(new Option('Actual · ' + anterior, anterior));
+                    campo.add(new Option('Dejar en blanco',''));
+                    if (misma && anterior) campo.value = anterior;
+                }
+                llenar('persona', contactos, vigente.contacto);
+                llenar('lugar', lugares, vigente.lugar);
+                el('condiciones').value = (misma && vigente.pago) || c.pago || '';
+                const v = resolverVendedorPorIdOKey(c.vendedorId);
+                el('efecto').textContent = nueva
+                    ? 'Se creará una cotización en MXN' + (v ? ' con ' + v.nombre + ' · ' + v.empresa : '') + '.'
+                    : 'Se actualizarán cliente, contacto, lugar de entrega y pago en la revisión actual (' + cotCampo('moneda').value + '). Se conservarán el vendedor, la referencia y las partidas.';
+                el('usar').textContent = nueva ? 'Crear cotización' : 'Aplicar a la cotización';
+                el('elegir').scrollTop = 0;
+                el('persona').focus({preventScroll:true});
+            }
+            function abrirSelector(c, crear = true) {
+                if (estado !== 'listo') return;
+                nueva = crear;
+                vendedoresPorId = new Map(obtenerVendedoresAgrupados(null).map(v => [v.key, v]));
+                mensaje('error-uso');
+                el('elegir-titulo').textContent = nueva ? 'Nueva cotización' : 'Elegir cliente';
+                el('cambiar').hidden = nueva;
+                if (c) elegir(c); else verSeleccion();
+                el('elegir').showModal();
+                el('elegir').scrollTop = 0;
+                el(c ? 'persona' : 'busqueda').focus({preventScroll:true});
+            }
+            el('buscar-cot').onclick = () => abrirSelector(null,false);
+            el('cambiar').onclick = verSeleccion;
+            el('busqueda').oninput = () => { limite = 15; listarOpciones(); };
+            el('busqueda').onkeydown = e => {
+                if (e.key === 'Enter' && opciones.length && !e.isComposing) { e.preventDefault(); elegir(opciones[0]); }
+            };
+            el('opciones').onclick = e => {
+                if (e.target.closest('[data-mas]')) { limite += 15; listarOpciones(); return; }
+                const c = opciones[e.target.closest('[data-opcion]')?.dataset.opcion];
+                if (c) elegir(c);
+            };
+            el('usar').onclick = async () => {
+                if (!elegido || estado !== 'listo') return;
+                const c = clientes.find(x => x.id === elegido.id);
+                if (!c || c.revision !== elegido.revision) {
+                    mensaje('error-uso', 'La ficha cambió. Cierra este cuadro y vuelve a elegir al cliente.'); return;
+                }
+                const datos = { clienteId:c.id, cliente:c.nombre, contacto:el('persona').value,
+                    lugar:el('lugar').value, pago:texto(el('condiciones').value) };
+                const token = sesion;
+                el('elegir').close();
+                if (nueva) {
+                    const v = resolverVendedorPorIdOKey(c.vendedorId);
+                    if (v) { datos.empresa = v.empresa; datos.vendedorId = v.key; }
+                    const creada = await window.nuevaCotizacion(datos);
+                    if (!creada || token !== sesion) return;
+                    window.mostrarSeccion('cotizaciones');
+                    document.getElementById('main-content').scrollTop = 0;
+                } else {
+                    const previos = leerFormularioDatosUI();
+                    const moneda = cotCampo('moneda').value;
+                    const cot = cotizaciones[cotIndexActiva];
+                    const copia = structuredClone(cot);
+                    const respaldo = structuredClone(respaldoVersionAlAbrir);
+                    const carga = document.getElementById('loading-screen');
+                    carga.classList.remove('hidden');
+                    try {
+                        cotCampo('cliente-id').value = datos.clienteId;
+                        ['cliente','contacto','lugar','pago'].forEach(k => cotCampo(k).value = datos[k]);
+                        await window.guardarEstadoCotizaciones();
+                        if (token === sesion) mensaje('estado-cot','Datos de ' + c.nombre + ' guardados en esta cotización.');
+                    } catch (error) {
+                        if (token !== sesion || cotizaciones[cotIndexActiva] !== cot) return;
+                        cotizaciones[cotIndexActiva] = copia;
+                        respaldoVersionAlAbrir = respaldo;
+                        escribirFormularioDatosUI(previos, moneda);
+                        mensaje('estado-cot', 'No se guardaron los datos en la cotización. ' + explicar(error, 'cotizaciones'), true);
+                    } finally { carga.classList.add('hidden'); }
+                }
+            };
+            cotCampo('cliente').addEventListener('input', () => {
+                cotCampo('cliente-id').value = '';
+                mensaje('estado-cot');
+            });
+            actualizarAcceso();
+            return { conectar, cerrarSesion, mostrar, cambioCotizacion() {
+                if (estado !== 'error') mensaje('estado-cot');
+            } };
+        })();
+
         onAuthStateChanged(auth, async (user) => {
             if (user) {
                 currentUser = user.email;
@@ -3701,6 +4308,7 @@
                     document.getElementById('btn-admin-seguimiento').classList.add('hidden');
                 }
 
+                directorioClientes.conectar();
                 try { await cargarDatosDesdeNube(); } catch (e) { console.error(e); alert('❌ No se pudieron cargar los datos: ' + e.message); }
                 document.getElementById('loading-screen').classList.add('hidden');
                 
@@ -3708,6 +4316,7 @@
                 currentUser = null; currentRole = null; currentUserKey = null;
                 cotizaciones = []; cotIndexActiva = 0; respaldoVersionAlAbrir = null;
                 limpiarSesionSeguimiento();
+                directorioClientes.cerrarSesion();
                 document.getElementById('btn-admin-seguimiento').classList.add('hidden');
                 document.getElementById('app-container').classList.add('hidden');
                 document.getElementById('login-container').classList.remove('hidden');
@@ -3811,13 +4420,19 @@
                 alert('🔒 Esta sección es exclusiva para la cuenta Master.');
                 sec = 'cotizaciones';
             }
-            ['vendedores', 'catalogo', 'cotizaciones', 'usuarios', 'analisis', 'seguimiento'].forEach(s => {
+            ['vendedores', 'catalogo', 'cotizaciones', 'usuarios', 'analisis', 'seguimiento', 'clientes'].forEach(s => {
                 const el = document.getElementById(`sec-${s}`);
                 if (el) el.classList.add('hidden');
             });
             const secEl = document.getElementById(`sec-${sec}`);
             if (secEl) secEl.classList.remove('hidden');
             
+            const botonClientes = document.getElementById('btn-clientes');
+            if (sec === 'clientes') {
+                botonClientes.setAttribute('aria-current', 'page');
+                document.getElementById('main-content').scrollTop = 0;
+                directorioClientes.mostrar();
+            } else botonClientes.removeAttribute('aria-current');
             if (sec === 'vendedores') window.renderVendedores();
             if (sec === 'catalogo') window.renderCatalogo();
             if (sec === 'usuarios') window.cargarUsuariosNube();
@@ -4450,21 +5065,25 @@
             return nueva;
         }
 
-        window.nuevaCotizacion = async function() {
+        window.nuevaCotizacion = async function(datosCliente = null) {
             window.cancelarEdicionPartida();
             document.getElementById('loading-screen').classList.remove('hidden');
             if (cotizaciones.length > 0) await window.guardarEstadoCotizaciones();
             
             const nueva = generarPlantillaVacia();
+            if (datosCliente) {
+                Object.assign(nueva.datosMXN, datosCliente);
+                nueva.datos = { ...nueva.datosMXN, moneda:'MXN' };
+                guardarCotizacionEnVersionActiva(nueva);
+            }
+            await setDoc(doc(db, "cotizaciones", nueva.id), nueva);
             cotizaciones.push(nueva);
             cotIndexActiva = cotizaciones.length - 1;
-            
-            await setDoc(doc(db, "cotizaciones", nueva.id), nueva);
-            
             window.renderSelectTabs();
             window.cargarCotizacionUI();
             tomarRespaldoVersionActual();
             document.getElementById('loading-screen').classList.add('hidden');
+            return true;
         };
 
         window.eliminarCotizacionActual = async function() {
